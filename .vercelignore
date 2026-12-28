@@ -57,3 +57,13 @@ docs/*
 !docs/project-status.json
 !api/
 !api/project-status.js
+!campus/
+campus/*
+!campus/console.html
+!campus/console.css
+!campus/console.mjs
+!campus/engine.mjs
+!campus/sim.mjs
+!campus/university.mjs
+!campus/scene.mjs
+!vercel.json

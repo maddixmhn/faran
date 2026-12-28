@@ -4,6 +4,13 @@
 
 A Persian, right-to-left prototype of a virtual university where software agents carry out limited, defined teaching and operations tasks. It is a course project: a web dashboard, a command-line sample, container files and a research report. The documents it links to are in Persian.
 
+
+## Live campus
+
+![2000 student agents around the university's desks](docs/campus-live.png)
+
+A whole term with 2000 student agents and every unit of the chart, in your browser: [open the control room](https://faran-mu.vercel.app/campus/console.html) (admin / admin). Run it on your own computer and let [Sievert](https://github.com/maddixmhn/sievert) evaluate it: [how it works](docs/CAMPUS.en.md).
+
 ## What is real and what is a sample
 
 - The dashboard runs a sample workflow with made-up data. Its numbers are part of the scenario, not operating figures.

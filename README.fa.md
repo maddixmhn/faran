@@ -10,6 +10,13 @@
 
 </div>
 
+
+## کمپوس زنده
+
+![۲۰۰۰ دانشجوی ایجنت دور میزهای دانشگاه](docs/campus-live.png)
+
+یک نیمسال کامل با ۲۰۰۰ دانشجوی ایجنت و همهٔ واحدهای چارت: [ورود به اتاق فرمان](https://faran-mu.vercel.app/campus/console.html) (admin / admin). شرح کامل، روش اجرا و نتایج: [CAMPUS](docs/CAMPUS.md).
+
 ## برنامهٔ Android
 
 فایل APK امضاشده به همراه SHA-256 در [GitHub Releases](https://github.com/maddixmhn/faran/releases) قرار می‌گیرد. برای ساخت از کد، Node.js 22، JDK 21 و Android SDK 36 نیاز است. حداقل نسخهٔ نصب Android 7.0 است.

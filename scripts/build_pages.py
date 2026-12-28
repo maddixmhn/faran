@@ -11,5 +11,8 @@ for filename in ("index.html", "login.html", "dashboard.html", "studio.css", "st
 for source in (root / "docs").iterdir():
     if source.suffix in {".html", ".md", ".json", ".pdf", ".png", ".jpg", ".svg"} or source.name == "presentation.css":
         copy2(source, output / "docs" / source.name)
+(output / "campus").mkdir(exist_ok=True)
+for name in ("console.html", "console.css", "console.mjs", "scene.mjs", "sim.mjs", "university.mjs"):
+    copy2(root / "campus" / name, output / "campus" / name)
 copytree(root / "university", output / "university", dirs_exist_ok=True)
 copytree(root / "topology", output / "topology", dirs_exist_ok=True)

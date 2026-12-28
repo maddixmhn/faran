@@ -2,12 +2,9 @@ $ErrorActionPreference = 'Stop'
 
 $workflowDir = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $repoDir = [IO.Path]::GetFullPath((Join-Path $workflowDir '..\..'))
-$dataDir = Join-Path $workflowDir 'data\paperclip-sandbox'
 $logDir = Join-Path $workflowDir 'data\launcher-logs'
 $logFile = Join-Path $logDir 'startup.log'
 $dockerExe = 'C:\Program Files\Docker\Docker\Docker Desktop.exe'
-$npxCmd = 'C:\Program Files\nodejs\npx.cmd'
-$paperclipHealth = 'http://127.0.0.1:3100/api/health'
 
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 function Write-RunLog([string]$Message) {
@@ -39,40 +36,6 @@ try {
 }
 Write-RunLog 'Ensured n8n and PostgreSQL containers are running.'
 
-$paperclipReady = $false
-try {
-  $null = Invoke-RestMethod -Uri $paperclipHealth -TimeoutSec 3
-  $paperclipReady = $true
-} catch { }
-
-if (-not $paperclipReady) {
-  $stdout = Join-Path $logDir 'paperclip.stdout.log'
-  $stderr = Join-Path $logDir 'paperclip.stderr.log'
-  $cachedCli = Get-ChildItem "$env:LOCALAPPDATA\npm-cache\_npx" -Directory -ErrorAction SilentlyContinue |
-    ForEach-Object { Join-Path $_.FullName 'node_modules\paperclipai\dist\index.js' } |
-    Where-Object { Test-Path -LiteralPath $_ } |
-    Select-Object -First 1
-  if ($cachedCli) {
-    $nodeExe = (Get-Command node -ErrorAction Stop).Source
-    $arguments = @($cachedCli, 'run', '--data-dir', $dataDir, '--bind', 'loopback', '--no-repair')
-    Start-Process -FilePath $nodeExe -ArgumentList $arguments -WorkingDirectory $repoDir -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr | Out-Null
-    Write-RunLog 'Started Paperclip from the cached CLI package.'
-  } else {
-    if (-not (Test-Path -LiteralPath $npxCmd)) { throw 'Node.js npx.cmd was not found.' }
-    $arguments = "--yes --prefer-offline paperclipai@2026.1117.0 run --data-dir `"$dataDir`" --bind loopback --no-repair"
-    Start-Process -FilePath $npxCmd -ArgumentList $arguments -WorkingDirectory $repoDir -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr | Out-Null
-    Write-RunLog 'Started Paperclip through npx.'
-  }
-  for ($attempt = 0; $attempt -lt 36; $attempt++) {
-    try {
-      $null = Invoke-RestMethod -Uri $paperclipHealth -TimeoutSec 3
-      $paperclipReady = $true
-      break
-    } catch {
-      Start-Sleep -Seconds 5
-    }
-  }
-}
-
-if (-not $paperclipReady) { throw 'Paperclip did not become healthy within 180 seconds; inspect launcher-logs.' }
-Write-RunLog 'Paperclip health check passed. No n8n schedule or agent routine was activated.'
+$campus = Join-Path $repoDir 'campus\campus.ps1'
+& $campus serve | Out-Null
+Write-RunLog 'The campus is running on http://127.0.0.1:4600. No schedule was activated.'

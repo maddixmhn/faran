@@ -9,8 +9,8 @@
   "imageAlt": "نمای چارت سازمانی فاران در نقشهٔ تعاملی",
   "preview": "/topology/index.html?design=faran-official-structure",
   "previewLabel": "باز کردن چارت سازمانی",
-  "peer": "https://dr-soleimani-evaluator.vercel.app",
-  "peerName": "ارزیاب دکتر سلیمانی",
+  "peer": "https://sievert-eval.vercel.app",
+  "peerName": "ارزیاب Sievert",
   "github": "https://github.com/maddixmhn/faran",
   "nav": [
     [
@@ -28,9 +28,17 @@
     [
       "دانلود",
       "#downloads"
+    ],
+    [
+      "نظر استاد",
+      "https://sievert-eval.vercel.app/room/room.html?project=faran#review"
     ]
   ],
   "primary": [
+    [
+      "ورود به اتاق فرمان زنده",
+      "/campus/console.html"
+    ],
     [
       "پرتال رسمی دانشجویان ↗",
       "https://faranlms.com/"
@@ -46,6 +54,12 @@
   ],
   "tools": [
     [
+      "اتاق فرمان دانشگاه",
+      "یک نیمسال کامل با ۲۰۰۰ دانشجوی ایجنت و همهٔ واحدهای چارت، زنده.",
+      "/campus/console.html",
+      "زنده"
+    ],
+    [
       "میزکار نیمسال",
       "ثبت‌نام، انتخاب واحد، آزمون و پیگیری پروندهٔ نمونه.",
       "/docs/semester-web.html",
@@ -59,7 +73,7 @@
     ],
     [
       "نقشهٔ محیط اجرا",
-      "ارتباط Paperclip، n8n، Redis و Moodle.",
+      "ارتباط کمپوس، پایگاه داده، Redis و Moodle.",
       "/topology/index.html?design=faran-infrastructure",
       "زیرساخت"
     ],

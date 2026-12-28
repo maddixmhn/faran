@@ -86,7 +86,7 @@ pages = {
          item("مدیریت نیمسال", "فرایندها و شواهد الکترونیکی سناریوی آموزشی.", "/docs/semester-web.html"),
          item("نقشهٔ زیرساخت آزمایش", "نقشهٔ سرویس‌ها و ارتباط میان مؤلفه‌ها.", "/topology/index.html?design=faran-infrastructure"),
          item("ورود به نمونهٔ آزمایشی", "دسترسی به پنل محلی پروژه با حساب نمونه.", "/login.html"),
-         item("پروژهٔ ارزیابی سیستم", "پروژهٔ درس ارزیابی کارایی سیستم‌های کامپیوتری، استاد دکتر علی سلیمانی.", "https://dr-soleimani-evaluator.vercel.app/"),
+         item("پروژهٔ ارزیابی سیستم", "پروژهٔ درس ارزیابی کارایی سیستم‌های کامپیوتری، استاد دکتر علی سلیمانی.", "https://sievert-eval.vercel.app/"),
          item("مخزن پروژه", "کد، مستندات و راهنمای راه‌اندازی فارسی.", GITHUB)]),
 }
 
@@ -147,7 +147,7 @@ def frame(title, intro, current, body):
 <main id="main" tabindex="-1">{body}</main>
 <footer><div class="wrap footer-row"><div><strong>درگاه دانشگاهی فاران</strong><p>پروژهٔ درس سمینار · محمد مهرانی</p></div>
   <nav aria-label="پیوندهای پایین صفحه">{link("صفحهٔ پروژه", route("project"))}{link("نمودار سازمانی", MAP)}{link("سایت رسمی مؤسسه ↗", OFFICIAL)}{link("گیت‌هاب ↗", GITHUB)}</nav>
-</div><div class="publisher-credit" dir="ltr" style="grid-column:1/-1;flex:1 0 100%;text-align:center;padding:.5rem .75rem;font-size:.875rem"><bdi lang="en" dir="ltr">Powered by</bdi> <a href="https://github.com/maddixmhn" rel="me" style="color:inherit;text-decoration:underline"><bdi dir="rtl">محمد مهرانی</bdi></a></div></footer>
+</div><div class="publisher-credit" dir="ltr" style="grid-column:1/-1;flex:1 0 100%;text-align:center;padding:.5rem .75rem;font-size:.875rem"><bdi lang="en" dir="ltr">Powered by</bdi> <a href="https://maddix.ir" rel="me" style="color:inherit;text-decoration:underline"><bdi dir="rtl">محمد مهرانی</bdi></a></div></footer>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {{}});</script>
 </body></html>
 '''
