@@ -38,7 +38,7 @@ jobs:
       - name: Assemble unsigned release
         working-directory: android
         run: bash gradlew --no-daemon --console=plain assembleRelease
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: org.faran.university-unsigned
           path: android/app/build/outputs/apk/release/app-release-unsigned.apk
