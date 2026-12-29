@@ -1,3 +1,4 @@
+import {bridge} from './paperclip.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {pathToFileURL} from 'node:url'
@@ -5,6 +6,7 @@ import {createRoom,architecture} from './campus/room.mjs'
 import status from './api/project-status.js'
 
 export function handler(room){
+  const paperclip=bridge()
   const files={'/film.mjs':'film.mjs','/tower.svg':'tower.svg','/':'index.html','/room.css':'room.css','/view.mjs':'view.mjs','/updates.mjs':'updates.mjs','/topology/brand/Vazirmatn.woff2':'topology/brand/Vazirmatn.woff2'}
   for(const file of ['campus/room.mjs','campus/sim.mjs','campus/university.mjs','campus/scene.mjs','campus/console.html','campus/console.css','campus/console.mjs','campus/engine.mjs','docs/project-status.json','dashboard.html','portal.html','studio.css','studio.js','app.js','site.css','login.html','desk/index.html','desk/start.mjs','desk/lab.html','desk/capacity.html','docs/registration-trace.json','desk/desk.css','desk/desk.mjs','desk/bridge.mjs','desk/xray/core.mjs','desk/xray/run.mjs','desk/xray/room/evaluate.mjs',...['index.html','capacity.html','capacity.css','capacity.mjs','lab.css','lab.mjs','catalog.json','metrics.mjs','queue-model.mjs','papaparse-5.7.0.js'].map(name=>'desk/xray/lab/'+name)])files['/'+file]=file
   return async(req,res)=>{
@@ -19,6 +21,7 @@ export function handler(room){
       try{return end(200,await readFile(new URL(file,import.meta.url)))}catch{return end(404)}
     }
     res.setHeader('Content-Type','application/json')
+    if(req.url==='/paperclip')return paperclip(req,res)
     if(req.method==='POST'){
       if(req.headers.origin!=='http://'+req.headers.host || req.headers['x-room']!=='1')return end(403)
       room.clock()

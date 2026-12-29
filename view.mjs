@@ -136,7 +136,35 @@ $('install').onclick=async e=>{
     catch{b.textContent=t('Select and copy manually','متن را انتخاب و کپی کنید')}
   }
 }
+let connection = {}
+function showConnection(){
+  const states = {
+    connected:t('connected','متصل'), stopped:t('stopped','متوقف'),
+    notInstalled:t('not installed','نصب نشده'), unknown:t('unknown','نامشخص')
+  }
+  $('connection').textContent='Paperclip · '+(states[connection.state] || states.unknown)
+  $('tasks').hidden=!connection.enabled
+  $('submitDemo').textContent=t('Create demo task in Paperclip','ساخت تمرین آزمایشی در پیپرکلیپ')
+  const task=connection.task
+  const labels={backlog:'در صف',todo:'برای انجام',in_progress:'در حال انجام',in_review:'در حال بررسی',done:'تمام شده',blocked:'مسدود',cancelled:'لغو شده'}
+  $('result').textContent=connection.error?t('Task request failed','درخواست تمرین ناموفق بود'):
+    task?(fa?labels[task.status]||'نامشخص':task.status.replaceAll('_',' '))+' · '+(task.result??t('No reply yet','هنوز پاسخی نیست')):''
+}
+async function refreshConnection(method='GET'){
+  const button=$('submitDemo')
+  if(button.disabled)return
+  button.disabled=true
+  try{
+    connection=served?await fetch('/paperclip',{method,headers:{'X-Room':'1'}}).then(r=>r.json()):{state:'notInstalled'}
+  }catch{connection={}}
+  button.disabled=false
+  showConnection()
+}
+$('submitDemo').onclick=()=>refreshConnection('POST')
+refreshConnection()
+if(served)setInterval(()=>refreshConnection(),10000)
 function language(){
+  showConnection()
   document.documentElement.lang=fa?'fa':'en'
   document.documentElement.dir=fa?'rtl':'ltr'
   $('desk').textContent=t('Desk','داشبورد')

@@ -1,0 +1,33 @@
+name: faran-campus
+services:
+  campus:
+    build: .
+    ports: ["127.0.0.1:4600:4600"]
+    environment:
+      FARAN_PAPERCLIP: "${FARAN_PAPERCLIP:-off}"
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:4600/state').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  paperclip:
+    # v2026.1117.0, recorded in docs/WORKFLOW-ARCHITECTURE.md
+    build:
+      context: https://github.com/paperclipai/paperclip.git#c0f132898d2a2677312d8c72096187b27a3d9a38
+    network_mode: service:campus
+    environment:
+      HOST: 127.0.0.1
+      PORT: "3100"
+      PAPERCLIP_HOME: /paperclip
+      PAPERCLIP_DEPLOYMENT_MODE: local_trusted
+      PAPERCLIP_ALLOWED_HOSTNAMES: localhost,127.0.0.1
+      HEARTBEAT_SCHEDULER_ENABLED: "false"
+    volumes: [paperclip:/paperclip]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3100/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+      start_period: 60s
+volumes:
+  paperclip:

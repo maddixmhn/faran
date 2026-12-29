@@ -11,6 +11,8 @@ A Persian, right-to-left prototype of a virtual university where software agents
 
 Run `node room.mjs` and open http://127.0.0.1:4600. The English and Persian views share a synthetic roster. Midnight reviews start disabled. [Components and session lifetime](docs/CONTROL.md).
 
+For the campus with Paperclip, run `python scripts/campus.py up`. [English guide](docs/CONTROL.md#campus-with-paperclip) · [فارسی](docs/QUICKSTART-FA.md). Task creation is off by default.
+
 The instructions below describe the earlier demos.
 
 ## Live campus
