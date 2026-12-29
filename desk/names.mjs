@@ -9,3 +9,9 @@ export function nameOf(desk,fa){
   const unit=UNITS.find(u=>u.id===id)||UNITS.find(u=>u.id===desk?.unit)
   return unit?unit[fa?'fa':'en']:id
 }
+
+// Milliseconds as hours and minutes.
+export function timeOf(ms,fa){
+  const all=Math.round(ms/60000),h=Math.floor(all/60),m=all%60
+  return [h?h+(fa?' ساعت':' h'):'',m||!h?m+(fa?' دقیقه':' min'):''].filter(Boolean).join(fa?' و ':' ')
+}

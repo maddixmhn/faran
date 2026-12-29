@@ -33,10 +33,19 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   for(const name of ['index','capacity']){
     const source=readFileSync(dir+'lab/'+name+'.html','utf8')
-    const html=source.replace(/<title>.*?<\/title>/,'<title>X-RAY · '+(name==='index'?'آزمایشگاه داده':'مدل صف')+'</title>')
+    const html=labPage(source,name)
+    writeFileSync(root+'desk/'+(name==='index'?'lab':name)+'.html',html)
+  }
+}
+
+export function labPage(source,name){
+  return source.replace(/<title>.*?<\/title>/,'<title>X-RAY · '+(name==='index'?'آزمایشگاه داده':'مدل صف')+'</title>')
       .replace(/<header class="mast">[\s\S]*?<\/header>/,
         '<header class="mast"><a class="brand" href="../../index.html">X-RAY</a><nav><a href="../../lab.html">آزمایشگاه داده</a><a href="../../capacity.html">مدل صف</a></nav></header>')
       .replace('<head>','<head><base href="./xray/lab/">')
-    writeFileSync(root+'desk/'+(name==='index'?'lab':name)+'.html',html)
-  }
+      .replace('#19142a','#000000')
+      .replace('href="../icon.svg"','href="../../../icon.svg"') // the page's base is xray/lab/
+      .replace('  <script type="module"', `  <link rel="stylesheet" href="../../lab-view.css">
+  <script type="module" src="../../lab-view.mjs"></script>
+  <script type="module"`)
 }

@@ -1,0 +1,13 @@
+@font-face{font-family:Vazir;src:url(../topology/brand/Vazirmatn.woff2)}
+:root{--ink:#121212;--paper:#fff;--soft:#eee;--line:#ccc;--accent:#111;--muted:#555}
+*{scrollbar-width:none;border-radius:0!important;min-width:0}
+body{font-family:Arial,Vazir,sans-serif;filter:grayscale(1);overflow-wrap:anywhere}
+:lang(fa){font-family:Vazir,sans-serif}
+.mast{background:black;border-bottom:0}
+.mast .brand{display:flex;align-items:center;gap:12px}
+.brand img{filter:invert(1)}
+.mast nav a{color:white}
+:lang(en) .kpi strong,:lang(en) .detail dd{text-align:left}
+select,input,.button,button{max-width:100%}
+.leaves button{flex-wrap:wrap}
+@media(max-width:530px){.fields,.capacity-grid{grid-template-columns:1fr}.mast nav{order:3;flex-basis:100%}.pager{flex-wrap:wrap}}

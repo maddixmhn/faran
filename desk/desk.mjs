@@ -1,22 +1,25 @@
 import {createUniversity} from '../campus/sim.mjs'
 import {createRoom} from '../campus/room.mjs'
 import {GROUPS,WORK} from '../campus/university.mjs'
-import {createScene} from '../campus/scene.mjs'
+import {campusMap} from './map.mjs'
+import {RULES} from './xray/room/evaluate.mjs'
 import {inspect} from './bridge.mjs'
-import {nameOf} from './names.mjs'
+import {nameOf,timeOf} from './names.mjs'
 import {examples,parse,runCase,compare} from './xray/run.mjs'
 
 const $=s=>document.querySelector(s), article=$('article'), search=$('#search')
 export function mount(campus=createUniversity()){
 const room=createRoom()
-let fa=false,page=0,view,report,selected,scene,limit=60,status
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,group=-1,menu=false,own=false,sort=0,filter='',back
+let fa=globalThis.location?.search==='?fa',page=0,view,report,selected,scene,limit=60,status
 let draft=JSON.stringify(examples.inspect,null,2),runs=[]
 const t=(en,ir)=>fa?ir:en
+const digits=value=>fa?String(value).replace(/\d/g,n=>'۰۱۲۳۴۵۶۷۸۹'[n]):String(value)
 const names=()=>t('Overview|Units|Courses|Groups|Students|Requests|Late|Events|Agents|Tools|X-RAY|Runs|Reviews',
 'نمای کلی|واحدها|درس‌ها|گروه‌ها|دانشجویان|درخواست‌ها|دیرکرد|رویدادها|عامل‌ها|ابزارها|X-RAY|اجراها|بازبینی').split('|')
 function add(tag,text,action,parent=article){
   const el=document.createElement(tag)
-  el.textContent=text
+  el.textContent=fa?String(text).replace(/(?:[a-zA-Z]+[a-zA-Z0-9:-]*|\d+)/g,m=>/^\d/.test(m)?digits(m):m):text
   if(action)el.onclick=action
   parent.append(el)
   return el
@@ -24,6 +27,7 @@ function add(tag,text,action,parent=article){
 const line=text=>add('p',text)
 const button=(text,action)=>add('button',text,action)
 function go(i,item){
+  group=-1;menu=false;sort=0;filter=''
   page=i; selected=item; limit=60; search.value=''; render(); window.scrollTo(0,0)
 }
 function advance(days){
@@ -46,22 +50,62 @@ const deskOf=e=>view.agents.find(a=>a.id===e.agent_id)?.desk
 function rows(i){
   switch(i){
     case 1:return view.desks.map(d=>{
-      return [deskName(d)+' · '+t('Waiting ','در صف ')+d.waiting+' · '+t('Late ','دیرکرد ')+d.late,()=>go(10,{desk:d.desk})]
+      return [deskName(d)+' · '+t('Waiting ','در صف ')+d.waiting+' · '+t('Late ','دیرکرد ')+d.late,()=>openDesk({desk:d.desk}),d.late]
     })
     case 2:return campus.courses.map((c,index)=>[c.id+' · '+t(coursesEN[index],c.fa)+' · '+t('Students ','دانشجویان ')+c.students])
     case 3:return GROUPS.map(g=>[t(g.en,g.fa)+' · '+g.id+' · '+t('Programs ','رشته‌ها ')+g.programs.length])
-    case 4:return campus.people.map(s=>[s.id+' · '+s.program+' · '+s.courses.join(', ')+' · '+t('Late ','دیرکرد ')+s.late])
-    case 8:return view.agents.map(a=>[a.id+' · '+t(a.en,a.fa)+' · '+deskName(a.desk)+' · '+t('Done ','انجام‌شده ')+a.done+' · '+t('Failed ','ناموفق ')+a.failed])
+    case 4:return campus.people.map(s=>[s.id+' · '+s.program+' · '+s.courses.join(', ')+' · '+t('Late ','دیرکرد ')+s.late,null,s.late])
+    case 8:return view.agents.map(a=>[a.id+' · '+t(a.en,a.fa)+' · '+deskName(a.desk)+' · '+t('Done ','انجام‌شده ')+a.done+' · '+t('Failed ','ناموفق ')+a.failed,null,a.done])
     default:return campus.events.filter(e=>i!==6||late(e)).reverse().map(e=>[
-      (i===7?e.event_id+' · '+e.occurred_at:e.task_id)+' · '+WORK[e.kind][fa?1:2]+' · '+e.agent_id+' · '+t(e.status,e.status==='failed'?'ناموفق':'انجام‌شده')+' · '+Math.round((e.wait_ms+e.duration_ms)/60000)+' / '+Math.round(e.allowed_ms/60000)+t(' min',' دقیقه')+' → X-RAY',()=>go(10,{desk:deskOf(e),event:e})])
+      (i===7?e.event_id+' · '+e.occurred_at:e.task_id)+' · '+WORK[e.kind][fa?1:2]+' · '+e.agent_id+' · '+t(e.status,e.status==='failed'?'ناموفق':'انجام‌شده')+' · '+Math.round((e.wait_ms+e.duration_ms)/60000)+' / '+Math.round(e.allowed_ms/60000)+t(' min',' دقیقه')+' → X-RAY',()=>openDesk({desk:deskOf(e),event:e}),Math.round((e.wait_ms+e.duration_ms)/60000)])
   }
 }
+function openDesk(item){
+  if(page!==10||search.value||!back)back={page,limit,filter,sort,q:search.value,y:window.scrollY||0}
+  go(10,item)
+}
+function restore(){
+  if(!back)return go(6)
+  ;({page,limit,filter,sort}=back)
+  search.value=back.q;selected=null;render();window.scrollTo(0,back.y);back=null
+}
+const normalize=s=>s.toLowerCase().replace(/[۰-۹]/g,n=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(n))
 function list(){
-  const q=search.value.trim().toLowerCase()
-  const items=(q?[1,2,3,4,5,7,8]:[page]).flatMap(rows).filter(([text])=>text.toLowerCase().includes(q))
-  if(!items.length)line(t('No results','نتیجه‌ای نیست'))
-  for(const [text,action] of items.slice(0,limit))action?button(text,action).className='row':line(text)
-  if(items.length>limit)button(t('Show more','بیشتر'),()=>{limit+=60;render()})
+  const q=normalize(search.value.trim())
+  const bar=$('#filters')
+  const metric=({1:t('Late','دیرکرد'),4:t('Late','دیرکرد'),8:t('Done','انجام‌شده'),7:t('Minutes','دقیقه'),5:t('Minutes','دقیقه'),6:t('Minutes','دقیقه')})[page]
+  add('h2',q?t('Search results','نتایج جست‌وجو'):names()[page],null,bar)
+  if(!q&&metric){
+    const field=add('input','',null,bar)
+    field.placeholder=t('Filter','پالایش');field.setAttribute('aria-label',field.placeholder);field.value=filter
+    field.oninput=()=>{filter=field.value;limit=60;paint()}
+    const order=add('button','',()=>{sort=sort===1?-1:1;paint()},bar)
+    function paint(){
+      order.textContent=metric+(!sort?' ↕':sort===1?' ↓':' ↑')
+      populate()
+    }
+    return paint()
+  }
+  populate()
+  function populate(){
+    article.replaceChildren()
+    const items=(q?[1,2,3,4,5,7,8]:[page]).flatMap(rows).filter(([text])=>normalize(text).includes(q||normalize(filter)))
+    if(sort&&!q)items.sort((a,b)=>sort*(b[2]-a[2]))
+    if(!items.length)line(t('No results','نتیجه‌ای نیست'))
+    for(const [text,action,value] of items.slice(0,limit)){
+      const row=action?button(text,action):line(text)
+      row.className='row'
+      if(value!=null&&!q){
+        const bits=text.split(' · ')
+        row.textContent=bits[0]
+        if(page===1||page===4)bits.pop()
+        if(page===8)bits.splice(-2,1)
+        add('small',bits.slice(1).join(' · '),null,row)
+        add('strong',digits(value)+' '+metric,null,row)
+      }
+    }
+    if(items.length>limit)button(t('Show more','بیشتر'),()=>{limit+=60;populate()})
+  }
 }
 function download(data){
   const a=document.createElement('a')
@@ -70,14 +114,31 @@ function download(data){
 }
 function findings(){
   const {score,desks,agents,audit}=report
-  add('h1',t('Score ','امتیاز ')+score.value+' / 100')
+  const side=$('aside')
+  const dial=add('h1',t('Score ','امتیاز ')+score.value+' / 100',null,side)
+  dial.setAttribute('style','--score:'+score.value+'%')
+  const parts=t('On time|Correct|Flow|Mood','به‌موقع|درست|گردش کار|رضایت').split('|')
+  Object.values(score.parts).forEach((value,i)=>{
+    const pct=Math.round(value*100)
+    const bar=add('div',parts[i]+'  '+pct+t('%','٪'),null,side)
+    bar.setAttribute('style','--part:'+pct+'%')
+  })
+  if(!selected&&desks.length)add('button',t('Inspect ','بررسی ')+deskName(desks[0]),()=>openDesk(desks[0]),side)
   if(selected){
     const d=view.desks.find(d=>d.desk===selected.desk)
-    line((selected.event?.task_id||'')+' · '+deskName(d)+' · '+t('Late ','دیرکرد ')+d.late+' / '+d.ended+' · '+(desks.some(x=>x.desk===d.desk)?t('Bottleneck','گلوگاه'):t('No desk alert','بدون هشدار واحد')))
-    button(t('Back to late requests','بازگشت به دیرکردها'),()=>go(6))
+    const event=selected.event
+    const finding=desks.find(x=>x.desk===d.desk)
+    const percent=value=>Number((value*100).toFixed(2))
+    const reason=finding?[
+      finding.share>RULES.late?t('Late share','سهم دیرکرد')+' '+percent(finding.share)+'% > '+100*RULES.late+'%':'',
+      d.load>RULES.load?t('Load','بار')+' '+percent(d.load)+'% > '+100*RULES.load+'%':''
+    ].filter(Boolean).join(' · '):t('No desk alert','بدون هشدار واحد')
+    add('h2',deskName(d))
+    if(event)line(event.task_id+' · '+t('Wait + service','انتظار + خدمت')+' '+[event.wait_ms,event.duration_ms].map(ms=>timeOf(ms,fa)).join(' + ')+t(' · Limit ',' · سقف ')+timeOf(event.allowed_ms,fa))
+    line(reason+' · '+t('Late ','دیرکرد ')+d.late+' / '+d.ended+(finding?.need?t(' · Staff needed ',' · نیروی موردنیاز ')+finding.need:''))
+    button(back?.page===6?t('Back to late requests','بازگشت به دیرکردها'):t('Back','بازگشت'),restore)
   }
-  line(t('On time · Correct · Flow · Mood','به‌موقع · درست · گردش کار · رضایت')+' — '+Object.values(score.parts).map(v=>Math.round(v*100)+'%').join(' · '))
-  add('h2',t('Bottlenecks','گلوگاه‌ها'))
+  add('h2',t('Score evidence · Bottlenecks','شواهد امتیاز · گلوگاه‌ها'))
   desks.forEach(d=>line(deskName(d)+' · '+t('Late ','دیرکرد ')+Math.round(d.share*100)+'% · '+t('Staff needed ','نیروی موردنیاز ')+(d.need??'—')))
   add('h2',t('Staff to review','کارکنان نیازمند بررسی'))
   if(!agents.length)line(t('No alerts','هشداری نیست'))
@@ -86,9 +147,12 @@ function findings(){
   button(t('Download report','دریافت گزارش'),()=>download(report))
 }
 function trials(){
-  line(t('Paste synthetic JSON or JSONL. The local agents solve arithmetic only.','دادهٔ ساختگی JSON یا JSONL وارد کنید. عامل‌های محلی فقط حساب می‌کنند.'))
+  add('h1',names()[11])
+  button(t('Own cases','آزمون‌های من'),()=>{own=!own;render()}).setAttribute('aria-expanded',String(own))
+  const hint=line(t('Paste synthetic JSON or JSONL. The local agents solve arithmetic only.','دادهٔ ساختگی JSON یا JSONL وارد کنید. عامل‌های محلی فقط حساب می‌کنند.'))
   for(const format of Object.keys(examples))button(format,()=>{draft=JSON.stringify(examples[format],null,2);render()})
   const box=add('textarea','')
+  box.hidden=hint.hidden=!own
   box.dir='ltr';box.value=draft;box.setAttribute('aria-label',t('Cases','آزمون‌ها'));box.oninput=()=>draft=box.value
   for(const agent of ['basic','full'])button(agent==='basic'?t('Run + and −','اجرای جمع و تفریق'):t('Run all operations','اجرای چهار عمل'),async()=>{
     try{
@@ -102,15 +166,24 @@ function trials(){
   if(runs.length===2)line(last.suite===runs[0].suite?t('Regressions by case · ','شمارهٔ موارد افت · ')+(compare(last.rows,runs[0]).join(', ')||'—'):t('Different suites','آزمون‌ها متفاوت‌اند'))
   for(const run of runs){
     add('h2',(run.agent==='full'?t('Full','کامل'):t('Basic','ساده'))+' · '+run.rows.filter(r=>r.pass).length+' / '+run.rows.length)
-    for(const r of run.rows){
-      line(r.input+' → '+(r.output??'—')+' · '+(r.pass?t('Pass','قبول'):t('Fail','رد')))
+    const track=add('div','')
+    track.className='track'
+    for(const [index,r] of run.rows.entries()){
+      const point=add('span',r.pass?'✓':'×',null,track)
+      point.setAttribute('aria-label',t('Case ','آزمون ')+digits(index+1)+' · '+(r.pass?t('Pass','قبول'):t('Fail','رد')))
+      if(r.human!=null)point.setAttribute('data-mark',r.human?'✓':'×')
+    }
+    for(const [index,r] of run.rows.entries()){
+      const step=line(digits(index+1)+' · '+r.input+' → '+(r.output??'—')+' · '+(r.pass?t('Pass','قبول'):t('Fail','رد')))
+      step.className='step'
+      add('b',r.human==null?t('Unmarked','بدون نظر'):r.human?t('Accepted','تأیید شد'):t('Rejected','رد شد'),null,step)
       for(const value of [true,false])button(value?t('Accept','تأیید'):t('Reject','رد'),()=>{r.human=value;render()}).setAttribute('aria-pressed',String(r.human===value))
     }
   }
   button(t('Export runs','دریافت اجراها'),()=>download(runs))
 }
 function tools(){
-  for(const [url,en,ir] of [['../','Control room','اتاق کنترل'],['../campus/console.html','Campus simulator','شبیه‌ساز'],['../dashboard.html','Workflow','گردش کار'],['../portal.html','Portal','درگاه'],['lab.html','Data lab (Persian)','آزمایشگاه داده'],['capacity.html','Queue model (Persian)','مدل صف']])add('a',t(en,ir)).href=url
+  for(const [url,en,ir] of [['../','Control room','اتاق کنترل'],['../campus/console.html','Campus simulator','شبیه‌ساز'],['../dashboard.html','Workflow','گردش کار'],['../portal.html','Portal','درگاه'],['lab.html','Data lab','آزمایشگاه داده'],['capacity.html','Queue model','مدل صف']])add('a',t(en,ir)).href=url+(fa&&!url.startsWith('..')?'?fa':'')
   line(t('Run one local server at a time','هر بار یک سرور محلی اجرا کنید'))
   for(const cmd of ['node room.mjs','bash campus/campus.sh','campus/campus.ps1','node campus/server.mjs','http://127.0.0.1:4600/api/university','http://127.0.0.1:4600/api/university/events','http://127.0.0.1:4600/mcp'])line(cmd).dir='ltr'
   add('h2',t('Archived project status','وضعیت بایگانی‌شدهٔ پروژه'))
@@ -121,25 +194,51 @@ function render(){
   document.documentElement.lang=t('en','fa');document.documentElement.dir=t('ltr','rtl')
   document.body.classList.toggle('dark',page>=10)
   $('#lang').textContent=t('فارسی','English')
-  $('#demo').textContent=t('Demo · Week ','نمونه · هفتهٔ ')+view.week
+  $('#demo').textContent=t('Demo · Week ','نمونه · هفتهٔ ')+digits(view.week)
   search.placeholder=t('Search campus  /','جست‌وجوی دانشگاه  /')
+  search.setAttribute('aria-label',search.placeholder)
   $('nav').replaceChildren()
-  names().forEach((name,i)=>add('button',name,()=>go(i),$('nav')).setAttribute('aria-current',String(page===i)))
-  article.replaceChildren()
-  const show=page===0&&!search.value.trim()
+  const nav=$('nav')
+  nav.classList.toggle('open',menu)
+  $('#menu').textContent=t('Menu','فهرست')
+  $('#menu').setAttribute('aria-expanded',String(menu))
+  $('#menu').onclick=()=>{menu=!menu;group=-1;render()}
+  const groups=[[0,1,8],[2,3,4],[5,6,7],[10,11,12,9]]
+  const headings=t('Campus|Study|Activity|X-RAY','دانشگاه|آموزش|فعالیت|X-RAY').split('|')
+  groups.forEach((ids,i)=>{
+    const toggle=add('button',headings[i]+' ⌄',()=>{
+      group=group===i?-1:i
+      render()
+      nav.children[group===i?4+groups.slice(0,i).flat().length:i].focus?.()
+    },nav)
+    toggle.setAttribute('aria-expanded',String(group===i))
+    toggle.setAttribute('aria-current',String(ids.includes(page)))
+  })
+  groups.forEach((ids,g)=>ids.forEach(i=>{
+    const link=add('button',names()[i],()=>{back=null;go(i)},nav)
+    link.hidden=group!==g;link.setAttribute('aria-current',String(page===i))
+  }))
+  article.replaceChildren();$('#filters').replaceChildren()
+  const show=(page===0||page===10)&&!search.value.trim()
   $('#picture').hidden=!show
   if(!show){if(scene){scene.stop();$('canvas').replaceWith(document.createElement('canvas'));scene=null}}
   if(search.value.trim())return list()
   if(show){
     const side=$('aside');side.replaceChildren()
-    add('h1',t('Campus','دانشگاه'),null,side)
-    add('p',view.students+t(' students · ',' دانشجو · ')+view.total.asked+t(' requests',' درخواست'),null,side)
-    add('button',view.total.late+t(' late →',' دیرکرد ←'),()=>go(6),side)
-    if(!view.over)add('button',t('Advance one day','روز بعد'),()=>advance(1),side)
-    if(!scene)scene=createScene($('canvas'),{label:deskName,onPick:desk=>go(10,{desk})})
-    scene.update(view)
+    if(page===10)findings()
+    else {
+      add('h1',t('Campus','دانشگاه'),null,side)
+      add('p',view.students+t(' students · ',' دانشجو · ')+view.total.asked+t(' requests',' درخواست'),null,side)
+      add('button',view.total.late+t(' late →',' دیرکرد ←'),()=>go(6),side)
+      if(!view.over)add('button',t('Advance one day','روز بعد'),()=>advance(1),side)
+    }
+    add('button',paused?t('Resume','ادامه'):t('Pause','مکث'),()=>{paused=!paused;render()},side)
+    const canvas=$('canvas')
+    canvas.setAttribute('role','img')
+    canvas.setAttribute('aria-label',t('Campus. Filled rings mark late desks.','دانشگاه. دایره‌های توپر واحدهای دارای دیرکرد را نشان می‌دهند.'))
+    if(!scene)scene=campusMap(canvas,desk=>openDesk({desk}))
+    scene.update({view,night:page===10,focus:selected?.desk,paused,fa,label:d=>deskName(d)+(d.late?' · '+digits(d.late)+t(' late',' دیرکرد'):'')})
   }else if(page===9)tools()
-  else if(page===10)findings()
   else if(page===11)trials()
   else if(page===12){
     button(t('Review next teaching day','بازبینی روز آموزشی بعد'),()=>{room.review();render()})
@@ -151,7 +250,11 @@ function render(){
 $('#lang').onclick=()=>{fa=!fa;render()}
 search.oninput=()=>{limit=60;render()}
 document.onkeydown=e=>{
-  if(e.key==='Escape')go(0)
+  if(e.key==='Escape'){
+    if(group!==-1||menu){group=-1;menu=false;render()}
+    else if(selected&&back)restore()
+    else go(0)
+  }
   if(e.key==='/'&&!e.target.matches('input,textarea')){e.preventDefault();search.focus()}
 }
 advance(15)
