@@ -5,6 +5,12 @@
 A Persian, right-to-left prototype of a virtual university where software agents carry out limited, defined teaching and operations tasks. It is a course project: a web dashboard, a command-line sample, container files and a research report. The documents it links to are in Persian.
 
 
+## Local control room
+
+Run `node room.mjs` and open http://127.0.0.1:4600. The English and Persian views share a synthetic roster. Midnight reviews start disabled. [Components and session lifetime](docs/CONTROL.md).
+
+The instructions below describe the earlier demos.
+
 ## Live campus
 
 ![2000 student agents around the university's desks](docs/campus-live.png)

@@ -67,3 +67,10 @@ campus/*
 !campus/university.mjs
 !campus/scene.mjs
 !vercel.json
+!view.mjs
+!film.mjs
+!updates.mjs
+!room.css
+!tower.svg
+!portal.html
+!campus/room.mjs

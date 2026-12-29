@@ -2,7 +2,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 const web = new URL('./www/', import.meta.url);
 await rm(web, { recursive: true, force: true });
 await mkdir(web, { recursive: true });
-const files = ['index.html', 'login.html', 'dashboard.html', 'site.css', 'university.css', 'app.js', 'studio.css', 'studio.js', 'sw.js', 'manifest.webmanifest', 'icon.svg'];
+const files = ['tower.svg','film.mjs','room.css', 'view.mjs', 'updates.mjs', 'campus/room.mjs', 'index.html', 'login.html', 'dashboard.html', 'site.css', 'university.css', 'app.js', 'studio.css', 'studio.js', 'sw.js', 'manifest.webmanifest', 'icon.svg'];
 files.push('campus/console.html', 'campus/console.css', 'campus/console.mjs', 'campus/scene.mjs', 'campus/sim.mjs', 'campus/university.mjs', 'topology/brand/Vazirmatn.woff2');
 files.push(
   'docs/AGENT-SKILLS-CATALOG.md',
