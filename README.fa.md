@@ -1,6 +1,7 @@
-[English](README.md)
+# FaranLMS
 
-# دانشگاه مجازی ایجنتیک فاران
+[داشبورد مشترک FaranLMS و X-RAY](desk/index.html)
+
 
 <div align="center">
 
@@ -50,7 +51,7 @@ python scripts/start.py
 - **دانشجو:** محمد مهرانی
 - **مخزن:** [github.com/maddixmhn/faran](https://github.com/maddixmhn/faran)
 - **نسخهٔ نمایشی وب:** [faran-mu.vercel.app](https://faran-mu.vercel.app)
-- **ارزیاب همراه:** [مخزن دکتر سلیمانی](https://github.com/maddixmhn/dr-soleimani-evaluator) · [نسخهٔ وب](https://dr-soleimani-evaluator.vercel.app)
+- **ارزیاب همراه:** [مخزن X-RAY](https://github.com/maddixmhn/dr-soleimani-evaluator) · [نسخهٔ وب](https://dr-soleimani-evaluator.vercel.app)
 
 > نام اشخاص در اطلاعات پروژه/درس به کار رفته است. ایجنت‌های نمونه شخصیت یا گفتار افراد واقعی را بازسازی نمی‌کنند؛ آن‌ها نقش‌های نرم‌افزاریِ شبیه‌سازی‌شده با دامنهٔ کار و اختیار مشخص‌اند. وظایف حساس آموزشی، دسترسی، انتشار و تصمیم دربارهٔ دانشجو نیازمند بازبینی مسئول انسانی هستند.
 
@@ -115,7 +116,7 @@ npm run android:open
 
 ## اجرای Paperclip و n8n
 
-برای افزودن سامانهٔ آموزش، [نصب محلی Moodle](docs/LMS-LOCAL.md) را ببینید. میانبر Moodle در پنل محلی فاران نمایش داده می‌شود.
+برای افزودن سامانهٔ آموزش، [نصب محلی Moodle](docs/LMS-LOCAL.md) را ببینید. میانبر Moodle در پنل محلی FaranLMS نمایش داده می‌شود.
 
 فایل‌های Compose، نمونهٔ ورک‌فلو و راهنمای اپراتوری در [`infra/workflow/README.md`](infra/workflow/README.md) قرار دارند. پنل‌های Docker در محیط محلی فقط روی `127.0.0.1` منتشر می‌شوند: دانشگاه `http://localhost:8000` و ارزیاب `http://localhost:8001`. ورک‌فلوها دستی و فقط‌خواندنی‌اند و زمان‌بندی/اجرای عامل را فعال نمی‌کنند.
 

@@ -11,7 +11,7 @@ Workers Containers طبق مستندات Cloudflare فقط در Workers Paid ا�
 
 ### سقف‌های پلن رایگان که در طراحی باید رعایت شوند
 
-| قابلیت | محدودیت درج‌شده در مستندات فعلی | اثر بر فاران |
+| قابلیت | محدودیت درج‌شده در مستندات فعلی | اثر بر FaranLMS |
 |---|---:|---|
 | Workers | ۱۰۰٬۰۰۰ درخواست در روز، ۱۰ ms CPU در هر درخواست، ۵۰ subrequest، ۱۲۸ MB حافظه، ۵ Cron Trigger در هر حساب | برای API سبک کافی، برای تبدیل Worker به اجرای پردازشی/agent runtime مناسب نیست. |
 | Pages Functions | درخواست‌ها در سهمیهٔ Workers شمرده می‌شوند؛ فایل‌های استاتیک رایگان و نامحدود هستند. | صفحات داشبورد ارزان؛ backend را برای عبور از سهمیه fail-closed تنظیم کنیم. |
@@ -21,7 +21,7 @@ Workers Containers طبق مستندات Cloudflare فقط در Workers Paid ا�
 | SQLite Durable Objects | ۱۰۰٬۰۰۰ درخواست/day، ۱۳٬۰۰۰ GB-s/day، ۵ GB storage، تا ۱۰۰٬۰۰۰ write/day | مناسب وضعیت زندهٔ کوچک/هماهنگی؛ event history کامل را در آن نگه نداریم. |
 | Containers | Free در دسترس نیست؛ Workers Paid شامل اعتبار پایه است و مصرف اضافه هزینه دارد. | برای اجرای واقعی کانتینر و ابزارهای لینوکسی، پلن رایگان کافی نیست. |
 
-**جمع‌بندی Cloudflare:** با Free می‌شود داشبورد و control-plane نمایشی/رویدادمحور را بالا آورد و یک نمونهٔ سبک از workflowهای فاران ساخت؛ نمی‌توان بدون میزبان دیگری، Docker فعلی، n8n و Paperclip را با حفظ رفتار و ماندگاری‌شان جایگزین کرد. برای ۲۴/۷ واقعی، به origin همیشه‌روشن نیاز است. Cloudflare Tunnel فقط origin را امن route می‌کند و میزبان ایجاد نمی‌کند.
+**جمع‌بندی Cloudflare:** با Free می‌شود داشبورد و control-plane نمایشی/رویدادمحور را بالا آورد و یک نمونهٔ سبک از workflowهای FaranLMS ساخت؛ نمی‌توان بدون میزبان دیگری، Docker فعلی، n8n و Paperclip را با حفظ رفتار و ماندگاری‌شان جایگزین کرد. برای ۲۴/۷ واقعی، به origin همیشه‌روشن نیاز است. Cloudflare Tunnel فقط origin را امن route می‌کند و میزبان ایجاد نمی‌کند.
 
 ## مخزن‌های پیشنهادی کاربر
 
@@ -35,17 +35,17 @@ Workers Containers طبق مستندات Cloudflare فقط در Workers Paid ا�
 
 ## طرح محصول داشبورد و workflow canvas
 
-نمودار اجرای دقیق باید از n8n بماند تا node status واقعی حفظ شود. برای تجربهٔ جامع شبیه editor، داشبورد فاران می‌تواند یک canvas مدیریتی React Flow بسازد که Agent، Department، Workflow، Trigger، Approval، Task و Connector را نشان دهد؛ هر run node از APIهای n8n/Paperclip خوانده و به detail بومی همان سامانه لینک شود. این canvas تا زمان اتصال API read-only است؛ تغییر workflow، فعال‌سازی trigger، approve agent، wakeup، اجرای ابزار امنیتی یا dispatch مدل پشت gate تأیید انسانی می‌ماند.
+نمودار اجرای دقیق باید از n8n بماند تا node status واقعی حفظ شود. برای تجربهٔ جامع شبیه editor، داشبورد FaranLMS می‌تواند یک canvas مدیریتی React Flow بسازد که Agent، Department، Workflow، Trigger، Approval، Task و Connector را نشان دهد؛ هر run node از APIهای n8n/Paperclip خوانده و به detail بومی همان سامانه لینک شود. این canvas تا زمان اتصال API read-only است؛ تغییر workflow، فعال‌سازی trigger، approve agent، wakeup، اجرای ابزار امنیتی یا dispatch مدل پشت gate تأیید انسانی می‌ماند.
 
 ### تصمیم reuse برای canvas
 
 | گزینهٔ بررسی‌شده | منبع/نسخهٔ مشاهده‌شده | مجوز، runtime و نگه‌داری | تصمیم |
 |---|---|---|---|
-| n8n editor | نمونهٔ محلی n8n 2.46.4 و workflow/executionهای واقعی همین مخزن | رابط رسمی و node status واقعی را دارد؛ صفحهٔ اجرا را از بیرون با auth نشان می‌دهد؛ n8n با Sustainable Use License است. | مرجع دقیق مشاهدهٔ run و execution بماند؛ Faran آن را clone نکند. |
+| n8n editor | نمونهٔ محلی n8n 2.46.4 و workflow/executionهای واقعی همین مخزن | رابط رسمی و node status واقعی را دارد؛ صفحهٔ اجرا را از بیرون با auth نشان می‌دهد؛ n8n با Sustainable Use License است. | مرجع دقیق مشاهدهٔ run و execution بماند؛ FaranLMS آن را clone نکند. |
 | React Flow از xyflow | مخزن رسمی `https://github.com/xyflow/xyflow`, README و صفحهٔ package، نسخهٔ `@xyflow/react 13.0.2` دیده‌شده در npm در 2026-11-23 | MIT، React/TypeScript، Node >=20؛ نگه‌داری فعال در GitHub با update مورخ 2026-11-10. اپ فعلی Vanilla JS/PWA است و React/Vite ندارد؛ استفاده نیازمند build step مستقل و اضافه‌کردن React است. | گزینهٔ برگزیده برای **نقشهٔ مدیریتی و رابطهٔ کل سیستم**، نه جعل اجرای n8n. ابتدا dependency/security review و build بررسی، سپس pin دقیق و import با lockfile. |
-| custom DOM/SVG canvas | کد فعلی Faran | بدون dependency، اما باید drag, zoom, keyboard navigation, minimap, layout, handles, viewport و accessibility را خودمان بسازیم. | رد: قابلیت تکراری نسبت به کتابخانهٔ maintained و هزینهٔ نگه‌داری بی‌دلیل. |
+| custom DOM/SVG canvas | کد فعلی FaranLMS | بدون dependency، اما باید drag, zoom, keyboard navigation, minimap, layout, handles, viewport و accessibility را خودمان بسازیم. | رد: قابلیت تکراری نسبت به کتابخانهٔ maintained و هزینهٔ نگه‌داری بی‌دلیل. |
 
-**جهت طراحی:** ابزار عملیات دانشگاهی روزانه برای مدیران/ارزیاب‌ها؛ فضای کم‌ازدحام، دقیق و data-dense با Persian RTL، منوی کناری پایدار، نوار وضعیت اتصال، مرکز canvas و پنل inspector راست/چپ متناسب RTL. accent محدود به سبز فاران و رنگ وضعیت؛ بدون نمای قهرمان/کارت‌های تزئینی. target: desktop 1440×900 برای ویرایش/inspect، تبلت 768×1024 برای انتخاب عامل، موبایل 390×844 فقط مرور و تاییدهای کم‌خطر. Interactionهای canvas keyboard reachable و touch target ≥44 px.
+**جهت طراحی:** ابزار عملیات دانشگاهی روزانه برای مدیران/ارزیاب‌ها؛ فضای کم‌ازدحام، دقیق و data-dense با Persian RTL، منوی کناری پایدار، نوار وضعیت اتصال، مرکز canvas و پنل inspector راست/چپ متناسب RTL. accent محدود به سبز FaranLMS و رنگ وضعیت؛ بدون نمای قهرمان/کارت‌های تزئینی. target: desktop 1440×900 برای ویرایش/inspect، تبلت 768×1024 برای انتخاب عامل، موبایل 390×844 فقط مرور و تاییدهای کم‌خطر. Interactionهای canvas keyboard reachable و touch target ≥44 px.
 
 **مسیر و حالت‌ها:** (۱) سازمان/دپارتمان → انتخاب ایجنت → skill/evidence/permission در inspector؛ (۲) انتخاب workflow → گراف → اجرای انتخابی → native n8n execution؛ (۳) task → Paperclip issue → runهای فعال/تاریخی → ارزیابی/گزارش؛ (۴) پیشنهاد ارزیاب → شواهد و confidence → ارسال برای بازبینی انسانی. Loading: اسکلت canvas و آخرین زمان داده؛ Empty: node group نمونه و دکمهٔ import docs، نه «موفق» ساختگی؛ Error/stale: زمان آخرین نمونه، منبع down و retry؛ Partial: Paperclip/n8n هرکدام status مستقل؛ Permission: پنهان‌کردن token و controlهای ممنوع. Local mock mode را از connected runtime جدا و با label همیشگی نشان دهیم.
 

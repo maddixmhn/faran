@@ -43,13 +43,13 @@ IMAGE_NAMES = (
     ("docker-desktop.jpg", "نمای مستقیم کانتینرهای روشن در Docker Desktop هنگام ثبت تصویر"),
     ("execution-evidence.png", "گزارش خروجی اجرای ۲۰۱۲ و تأیید عضویت فعال در درس ۴"),
     ("homelable-infrastructure.jpg", "نقشهٔ وابستگی سرویس‌ها در ویرایشگر مستقل Homelable [۸]"),
-    ("verified-organization.jpg", "نمای عمومی چارت رسمی فاران، بازبینی ۲۵ نوامبر ۲۰۲۶"),
+    ("verified-organization.jpg", "نمای عمومی چارت رسمی فاران مهر دانش، بازبینی ۲۵ نوامبر ۲۰۲۶"),
     ("verified-evaluation-lab.jpg", "آزمایشگاه عمومی هنگام محاسبه از رد اجرای ثبت‌نام"),
 )
 STYLE = """
 @page {
   size:A4; margin:19mm 17mm 20mm;
-  @bottom-center { content:"فاران · " counter(page) " / " counter(pages); font:9pt Tahoma,sans-serif; color:#395951 }
+  @bottom-center { content:"FaranLMS · " counter(page) " / " counter(pages); font:9pt Tahoma,sans-serif; color:#395951 }
 }
 * { box-sizing:border-box }
 body { margin:0; font:11pt/1.9 Tahoma,Arial,sans-serif; color:#182e29 }
@@ -230,7 +230,7 @@ def main():
         if args.catalog:
             body += role_appendix(json.loads(args.catalog.read_text(encoding="utf-8")))
     document = (f'<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">'
-                f'<title>گزارش سمینار دانشگاه دیجیتال فاران</title><style>{STYLE}</style>'
+                f'<title>گزارش سمینار دانشگاه دیجیتال FaranLMS</title><style>{STYLE}</style>'
                 f'<main>{body}</main></html>')
     with TemporaryDirectory(prefix="faran-seminar-") as temporary:
         folder = Path(temporary)

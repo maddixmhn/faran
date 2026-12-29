@@ -4,7 +4,7 @@ import {GROUPS} from './university.mjs'
 const names='Computer engineering|Software engineering|E-commerce|Computer networks|Online learning|Industrial management|Commerce|Business administration|Banking|Financial management|Technology management|Law|Private law|International law|Criminal law and criminology|Economics|Energy economics|Accounting|English translation|English teaching|Social work'.split('|')
 export function createRoom(now=new Date()){
   const {people,programs}=createUniversity()
-  const labels=[['Faran University','دانشگاه فاران']]
+  const labels=[['FaranLMS','دانشگاه FaranLMS']]
   const nodes=[{label:labels[0],parent:-1}]
   function add(parent,label){
     nodes.push({parent,label})

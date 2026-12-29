@@ -139,12 +139,13 @@ $('install').onclick=async e=>{
 function language(){
   document.documentElement.lang=fa?'fa':'en'
   document.documentElement.dir=fa?'rtl':'ltr'
-  document.title=$('brand').textContent=t('Faran / Control room','فاران / اتاق کنترل')
+  $('desk').textContent=t('Desk','داشبورد')
+  document.title=$('brand').textContent=t('FaranLMS / Control room','FaranLMS / اتاق کنترل')
   $('language').textContent=t('فارسی','English')
   $('rule').textContent=t('Simulation, no model runs','شبیه‌سازی است، هیچ مدلی اجرا نمی‌شود')
   $('table').textContent=t('Full table','جدول کامل')
   $('menu').textContent=t('Menu','منو')
-  $('title').textContent=t('Faran University','دانشگاه فاران')
+  $('title').textContent=t('FaranLMS','دانشگاه FaranLMS')
   $('download').textContent=t('Android downloads','دانلود نسخهٔ اندروید')
   document.querySelectorAll('.close').forEach(b=>b.textContent=t('Close','بستن'))
   $('android').innerHTML='<button>'+t('Check GitHub for updates','بررسی نسخه جدید در گیت‌هاب')+'</button><p role="status"></p>'

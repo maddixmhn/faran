@@ -50,3 +50,4 @@ td,th{font-size:12px}
 #table{white-space:nowrap}
 }
 *{scrollbar-width:none}::-webkit-scrollbar{display:none}
+@media(max-width:520px){header #desk,header button{padding:6px;font-size:12px}header #brand{line-height:1.2;font-size:12px}}

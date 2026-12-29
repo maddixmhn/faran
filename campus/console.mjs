@@ -14,7 +14,7 @@ const W = {
   deskTitle: ['واحدها و صف‌ها', 'Desks and queues'], deskText: ['انتظار فقط در ساعت کاری حساب می‌شود، پس آخر هفته تأخیر نیست.', 'Waiting counts open hours only, so a weekend is not a delay.'],
   realTitle: ['کارهای واقعی این کامپیوتر', 'Real work on this computer'], realText: ['دکمه‌ها فقط کارهای مشخص و از پیش تعریف‌شده را اجرا می‌کنند.', 'The buttons run a fixed set of commands and nothing else.'],
   truthTitle: ['پاسخنامه', 'The answer sheet'], truthText: ['چند نفر از کارکنان عمداً ضعیف ساخته شده‌اند. ارزیاب این فهرست را نمی‌بیند؛ یافته‌های آن را با این پاسخنامه بسنجید.', 'A few people were made weak on purpose. The evaluator never sees this list; compare its findings with it.'], truthShow: ['نشان بده', 'Show it'],
-  notOfficial: ['پروژهٔ دانشجویی. آدم‌ها ساختگی‌اند و این سایت رسمی مؤسسهٔ فاران نیست.', 'A student project. The people are made up and this is not the institute’s official site.'],
+  notOfficial: ['پروژهٔ دانشجویی. آدم‌ها ساختگی‌اند و این سایت رسمی مؤسسهٔ فاران مهر دانش نیست.', 'A student project. The people are made up and this is not the institute’s official site.'],
   slow: ['کند', 'Slow'], slips: ['پرخطا', 'Makes mistakes'], off: ['کنار گذاشتن از کار', 'Take off work'], on: ['برگرداندن به کار', 'Back to work'], hire: ['افزودن یک نفر', 'Add one person'], close: ['بستن', 'Close'],
   begin: ['هنوز شروع نشده', 'Not started'], over: ['پایان نیمسال', 'Term over'], lost: ['ارتباط قطع شد؛ دوباره امتحان می‌کنم.', 'Connection lost; trying again.'], yes: ['تأیید', 'Approve'], no: ['رد', 'Refuse'], sample: ['چند درخواست نمونه بفرست', 'Send sample requests'],
 }, t = k => W[k][en ? 1 : 0];

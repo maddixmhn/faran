@@ -74,3 +74,6 @@ campus/*
 !tower.svg
 !portal.html
 !campus/room.mjs
+
+!desk/
+!desk/**

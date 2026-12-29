@@ -1,0 +1,21 @@
+{
+  "pin": "f84566b46130e6adbbe4e69b4e2ccae01224843f",
+  "files": {
+    "LICENSE": "bec0355b21427c421a4d9b3a4daf28c8b7cde2d753c3882a47ebfb26197cc134",
+    "core.mjs": "f6479e7fdb15bb2a19deddccab37f3199427e2e105e96d161cc6a5b1fef31998",
+    "run.mjs": "c360a30898d784d66ff35ecec0073f0d5ed94a25a91f132fb3279d49b06a686e",
+    "lab/METHOD-FA.md": "84773ebeda252f7a5b94c3c03d9cee5e13c76530e9773ee3f248747e12189b61",
+    "lab/PAPAPARSE-LICENSE.txt": "99aa68e4b42758b09828a46515f70369e5463458ab7a990189f641af2b8d9b4e",
+    "lab/capacity.css": "df69647eb8dd4946293a88fcae3b8c4e95bd3970c5f77d9d0fe5366a1f727f1b",
+    "lab/capacity.html": "51c809ec9313ff8bff9f79c5617bbd4c8ffe43ca530c9ec855adcbc1692b18a2",
+    "lab/capacity.mjs": "6f259095e20f185a5ceec5b76b291e3d472d885a1a2616b1be2e42f997bb98f6",
+    "lab/catalog.json": "9044df896d2715605a38b109da41262df03be3b7b53d60650f3f179af089afbc",
+    "lab/index.html": "b723d3fa4d5cde1562cc06632256e74a18b2060945f044227b2ed1a9d8519fd1",
+    "lab/lab.css": "6464376ee350f626137ee7c13ab7acc533bd4bc330cda075239a94c5fdf42ad5",
+    "lab/lab.mjs": "734f8895adbe810ef39a2974eacc56196c6cd4309652ce9f6fa27d087d2763e1",
+    "lab/metrics.mjs": "30c52173e883242d234271fdf7e299e15783618ccb685d0ee63fe74bf4d2f033",
+    "lab/papaparse-5.7.0.js": "4d5d2d6e3282b66aafaa5e6de8ca3ae06f8d3440111ae99c6a30f6c00cfac33e",
+    "lab/queue-model.mjs": "4078fd39e7e64a8dfd7a08f9fa4e66b26e8742a617bd2fa0f77c3abb5f13f131",
+    "room/evaluate.mjs": "2d0960df60b01b605d20f44002b50b793966542dd52d4e70fbd52e98c5392a97"
+  }
+}

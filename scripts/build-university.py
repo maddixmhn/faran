@@ -1,4 +1,4 @@
-"""Render the public Faran directory with no network or build dependencies."""
+"""Render the public FaranLMS directory with no network or build dependencies."""
 from html import escape
 from pathlib import Path
 
@@ -35,8 +35,8 @@ def item(name, description, url):
     return name, description, url
 
 pages = {
-    "about": ("دربارهٔ فاران", "معرفی مؤسسهٔ آموزش عالی فاران مهر دانش و مسیرهای دسترسی به ساختار سازمانی آن.",
-        [item("معرفی مؤسسه", "پیشینه و مأموریت آموزش مجازی در معرفی منتشرشدهٔ فاران.", OFFICIAL + "faran/"),
+    "about": ("دربارهٔ FaranLMS", "معرفی مؤسسهٔ آموزش عالی فاران مهر دانش و مسیرهای دسترسی به ساختار سازمانی آن.",
+        [item("معرفی مؤسسه", "پیشینه و مأموریت آموزش مجازی در معرفی منتشرشدهٔ فاران مهر دانش.", OFFICIAL + "faran/"),
          item("چارت سازمانی", "بررسی واحدهای آموزش، پژوهش، اداری و مالی، فناوری و امور دانشجویی.", MAP),
          item("تصویر رسمی چارت", "تصویر منتشرشده توسط مؤسسه، مرجع بازخوانی ساختار.", OFFICIAL + "faran-chart/"),
          item("ریاست مؤسسه", "صفحهٔ رسمی ریاست مؤسسه و معرفی مسئولیت آن.", OFFICIAL + "hi/")]),
@@ -73,7 +73,7 @@ pages = {
          item("پرتال استادان", "خدمات آموزشی اعضای هیئت علمی و مدرسان.", TEACHERS),
          item("رزرو زمان کلاس استادان", "سامانهٔ رزرو زمان از منوی مؤسسه.", OFFICIAL + "ocr/"),
          item("راهنمای سامانه", "ویدئوهای آموزشی منتشرشده برای کار با خدمات مجازی.", VIDEOS)]),
-    "contact": ("تماس با فاران", "برای اطلاعات تماس به صفحهٔ رسمی مؤسسه مراجعه کنید.",
+    "contact": ("تماس با FaranLMS", "برای اطلاعات تماس به صفحهٔ رسمی مؤسسه مراجعه کنید.",
         [item("راه‌های تماس", "نشانی، شماره‌ها و کانال‌های معرفی‌شده از سوی مؤسسه.", CONTACT),
          item("اطلاعیه‌ها", "اخبار، زمان‌بندی‌ها و راه‌های تماس در صفحهٔ اصلی مؤسسه.", OFFICIAL),
          item("راهنمای مراجعه", "انتخاب مسیر متناسب با موضوع آموزش، پذیرش یا امور مالی.", "/#services")]),
@@ -98,9 +98,9 @@ for slug, (name, undergraduate, graduate) in faculties.items():
                item("پذیرش و ثبت‌نام", "اطلاعیه‌های ورودی به تفکیک مقطع.", route("admissions")),
                item("انجمن علمی", "صفحهٔ انجمن این حوزه در پایگاه مؤسسه.", OFFICIAL + ASSOCIATIONS[slug]),
                item("آیین‌نامه و مقررات", "شرایط عمومی و منابع مرتبط با آموزش.", REGULATIONS)]
-    pages[slug] = (name, "رشته‌های این گروه در منوی رسمی فاران به تفکیک مقطع درج شده‌اند.", details)
+    pages[slug] = (name, "رشته‌های این گروه در منوی رسمی فاران مهر دانش به تفکیک مقطع درج شده‌اند.", details)
 
-NAV = [("خانه", "/"), ("دربارهٔ فاران", route("about")), ("دانشکده‌ها", route("faculties")),
+NAV = [("خانه", "/"), ("دربارهٔ FaranLMS", route("about")), ("دانشکده‌ها", route("faculties")),
        ("پذیرش", route("admissions")), ("آموزش", route("education")),
        ("پژوهش", route("research")), ("خدمات دانشجویی", route("student-services")),
        ("تماس", route("contact"))]
@@ -125,7 +125,7 @@ def frame(title, intro, current, body):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)} | درگاه فاران</title>
+<title>{escape(title)} | درگاه FaranLMS</title>
 <meta name="description" content="{escape(intro, quote=True)}">
 <meta name="theme-color" content="#102d3b">
 <link rel="icon" href="/icon.svg">
@@ -139,13 +139,13 @@ def frame(title, intro, current, body):
   </div></div>
   <div class="wrap identity-nav">
     <a class="identity" href="/"><img src="/topology/brand/faran-reference.webp" width="48" height="48" alt="">
-      <span><strong>درگاه دانشگاهی فاران</strong><small>پروژهٔ آموزشی بر پایهٔ ساختار فاران مهر دانش</small></span>
+      <span><strong>درگاه دانشگاهی FaranLMS</strong><small>پروژهٔ آموزشی بر پایهٔ ساختار فاران مهر دانش</small></span>
     </a>
     <nav aria-label="منوی اصلی">{menu}</nav>
   </div>
 </header>
 <main id="main" tabindex="-1">{body}</main>
-<footer><div class="wrap footer-row"><div><strong>درگاه دانشگاهی فاران</strong><p>پروژهٔ درس سمینار · محمد مهرانی</p></div>
+<footer><div class="wrap footer-row"><div><strong>درگاه دانشگاهی FaranLMS</strong><p>پروژهٔ درس سمینار · محمد مهرانی</p></div>
   <nav aria-label="پیوندهای پایین صفحه">{link("صفحهٔ پروژه", route("project"))}{link("نمودار سازمانی", MAP)}{link("سایت رسمی مؤسسه ↗", OFFICIAL)}{link("گیت‌هاب ↗", GITHUB)}</nav>
 </div><div class="publisher-credit" dir="ltr" style="grid-column:1/-1;flex:1 0 100%;text-align:center;padding:.5rem .75rem;font-size:.875rem"><bdi lang="en" dir="ltr">Powered by</bdi> <a href="https://maddix.ir" rel="me" style="color:inherit;text-decoration:underline"><bdi dir="rtl">محمد مهرانی</bdi></a></div></footer>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {{}});</script>

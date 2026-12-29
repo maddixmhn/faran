@@ -6,7 +6,7 @@ Pinned stack: Paperclip source release `v2026.1117.0` (official container tag `2
 
 ### Local dashboards
 
-The Faran admin dashboard and Dr. Soleimani evaluator can also be served by the optional, loopback-only `dashboards` profile. From the Faran repository root, run:
+The FaranLMS admin dashboard and Dr. Soleimani evaluator can also be served by the optional, loopback-only `dashboards` profile. From the FaranLMS repository root, run:
 
 ```powershell
 docker compose --env-file infra/workflow/.env -f infra/workflow/compose.yaml -f infra/workflow/compose.local.yaml --profile dashboards up -d --build faran-web evaluator-web
@@ -42,7 +42,7 @@ Open `http://localhost:8000` for the university admin panel and `http://localhos
    docker compose --env-file .env -f compose.yaml -f compose.local.yaml exec n8n n8n import:workflow --input=/workflows/faran-agent-status.local.json
    ```
 
-   The status flow reads only the synthetic Faran agent roster and outputs role name, role key, lifecycle status, heartbeat flag, monthly budget and last heartbeat. It filters runtime configuration and other Paperclip fields before its final node. Its local Paperclip endpoint relies on the private trusted sandbox; do not reuse this URL or auth model on an internet-facing deployment. Set up the n8n owner in the browser before reviewing saved runs. Production must use authenticated Paperclip API access and be separately reviewed.
+   The status flow reads only the synthetic FaranLMS agent roster and outputs role name, role key, lifecycle status, heartbeat flag, monthly budget and last heartbeat. It filters runtime configuration and other Paperclip fields before its final node. Its local Paperclip endpoint relies on the private trusted sandbox; do not reuse this URL or auth model on an internet-facing deployment. Set up the n8n owner in the browser before reviewing saved runs. Production must use authenticated Paperclip API access and be separately reviewed.
 
 8. Import the combined local snapshot diagram (manual and inactive):
 

@@ -18,7 +18,7 @@ MARKDOWN = MarkdownIt("commonmark", {"html": True}).enable("table")
 START = "<!-- BEGIN SYSTEM ASSESSMENT -->"
 END = "<!-- END SYSTEM ASSESSMENT -->"
 FIGURES = [
-    ("verified-organization.jpg", "چارت سازمانی عمومی فاران در بوم Homelable"),
+    ("verified-organization.jpg", "چارت سازمانی عمومی فاران مهر دانش در بوم Homelable"),
     ("verified-evaluation-lab.jpg", "محاسبهٔ سنجه‌ها از رد ثبت‌نام در آزمایشگاه ارزیابی"),
 ]
 INTRO = {
@@ -27,7 +27,7 @@ INTRO = {
 }
 PRINT = """
 @page { size:A4; margin:17mm 16mm 18mm;
-  @bottom-center { content:"ارزیاب دکتر سلیمانی · " counter(page) " / " counter(pages); font:9pt Tahoma; }
+  @bottom-center { content:"X-RAY · " counter(page) " / " counter(pages); font:9pt Tahoma; }
 }
 body { margin:0 !important; font:10.5pt/1.8 Tahoma, sans-serif; color:#152b40; }
 header,main,section { max-width:none !important; }
@@ -86,7 +86,7 @@ def refresh_opening(current, manuscript, key):
         current = re.sub(r'<p><strong>استاد(?: ارائه| تحویل)?:</strong>[^<]+</p>',
                          lambda _: f'<p><strong>استاد:</strong> {html.escape(lecturer[1])}</p>',
                          current, count=1)
-    return current.replace("مطالعهٔ موردی دپارتمان‌های فاران", "آزمون مقدماتی واگذاری به چهار نقش", 1)
+    return current.replace("مطالعهٔ موردی دپارتمان‌های FaranLMS", "آزمون مقدماتی واگذاری به چهار نقش", 1)
 
 
 def link_figures(document, origin):

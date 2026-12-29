@@ -1,4 +1,4 @@
-"""Faran local mock university workflow; Python standard library only."""
+"""FaranLMS local mock university workflow; Python standard library only."""
 import argparse
 import json
 from pathlib import Path
@@ -51,7 +51,7 @@ def evaluate(r):
                        "zero_mock_cost": r.get("cost_usd") == 0}}
 
 def main():
-    p = argparse.ArgumentParser(description="فاران: گردش‌کار آزمایشی محلی")
+    p = argparse.ArgumentParser(description="FaranLMS: گردش‌کار آزمایشی محلی")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("seed"); sub.add_parser("run").add_argument("--task-id", default="hardening-course-demo")
     sub.add_parser("status")
