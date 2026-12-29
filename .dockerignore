@@ -32,3 +32,4 @@ topology/**
 
 !film.mjs
 !tower.svg
+!paperclip.mjs
