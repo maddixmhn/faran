@@ -75,3 +75,12 @@ article .step{border:0;border-inline-start:3px solid;padding-inline:16px;margin-
 .track{display:flex;flex-wrap:wrap;gap:6px;margin-block:18px}
 .track span{position:relative;display:grid;place-items:center;width:34px;height:34px;border:1px solid #888;border-radius:50%}
 .track [data-mark]::after{content:attr(data-mark);position:absolute;inset-inline-end:-5px;bottom:-6px;background:white;color:black;padding:0 4px;font-size:12px}
+.org{list-style:none;padding:0;margin:0}
+.org .org{margin-inline-start:clamp(5px,1.5vw,24px);border-inline-start:1px solid #aaa}
+.org li{padding-inline-start:clamp(7px,2vw,32px);position:relative}
+.org li:before{content:"";position:absolute;inset-inline-start:0;top:23px;width:clamp(5px,1.5vw,24px);border-top:1px solid #aaa}
+.org summary{cursor:pointer;font-weight:bold;padding:10px 0;border-bottom:1px solid var(--rule)}
+.org summary:hover,.org summary:focus-visible{text-decoration:underline}
+.org details[open]{padding-bottom:16px}
+.org p{margin:0 0 8px}
+aside button[aria-pressed=true]{background:black;color:white}

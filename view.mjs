@@ -1,3 +1,6 @@
+import {createUniversity,STEP,TERM} from './campus/sim.mjs'
+import {administration} from './campus/administration.mjs'
+import {WORK} from './campus/university.mjs'
 import {checkUpdate} from './updates.mjs'
 const $=id=>document.getElementById(id)
 let architecture,fa=false,id=0,local,data,os=0,busy=false
@@ -24,7 +27,7 @@ function replace(area,html){
 import {film,rooms} from './film.mjs'
 let parent=-1,previousDay,nightTimer
 const back=()=>{if(parent>=0)refresh('state',parent)}
-const scene=film(document.querySelector('canvas'),target=>refresh('state',target),back)
+const scene=film(document.querySelector('canvas'),target=>target==='admin'?openOffices():refresh('state',target),back)
 const queueHistory=new Map()
 function plot(values,title){
   const max=Math.max(1,...values),min=Math.min(...values)
@@ -34,7 +37,9 @@ function plot(values,title){
     t('The first night adds a grade.','اولین نمره پس از شب اول ثبت می‌شود.'))+'</figure>'
 }
 function render(){
+  if($("offices").open)updateOffices()
   const all=data.buildings,n=data.items.find(x=>x.id===id),s=n.student
+  $('admin').hidden=id!==0
   const path=[]
   for(let p=n;p;p=all[p.parent])path.unshift(p)
   if(path.length>4)path.splice(3,1)
@@ -169,6 +174,7 @@ function language(){
   document.documentElement.dir=fa?'rtl':'ltr'
   $('desk').textContent=t('Desk','داشبورد')
   document.title=$('brand').textContent=t('FaranLMS / Control room','FaranLMS / اتاق کنترل')
+  $('admin').textContent=t('Administration','ساختمان اداری')
   $('language').textContent=t('فارسی','English')
   $('rule').textContent=t('Simulation, no model runs','شبیه‌سازی است، هیچ مدلی اجرا نمی‌شود')
   $('table').textContent=t('Full table','جدول کامل')
@@ -192,3 +198,44 @@ $('language').onclick=()=>{fa=!fa;language()}
 language()
 await refresh()
 setInterval(()=>{local?.tick();refresh()},2000)
+
+let university
+function openOffices(){
+  university??=createUniversity()
+  $('officeTitle').textContent=$('admin').textContent
+  $('floors').replaceChildren()
+  updateOffices()
+  $('offices').showModal()
+}
+$('admin').onclick=openOffices
+function updateOffices(){
+  // Start during office hours. One room minute advances one university step.
+  const target=Math.min(TERM,15*1440+10*60+(data?.minute??0)*STEP)
+  if(university.time<target)university.advance(target-university.time)
+  const view=university.overview(),lang=fa?'fa':'en'
+  const digits=text=>fa?text.replace(/\d/g,d=>num(Number(d))):text
+  $('officeTime').textContent=view.over?t('Demo · Term ended','نمونه · پایان ترم'):
+    t('Demo · Day ','نمونه · روز ')+num(1+Math.floor(view.minute/1440))+' · '+digits(view.at.slice(11,16))
+  const counts=row=>[num(row.working)+t(' working',' مشغول'),num(row.waiting)+t(' waiting',' در صف'),num(row.late)+t(' late',' با تأخیر')].join(' · ')
+  function entry(parent,row){
+    let el=$('office-'+row.id+'-'+(row.units?'floor':'unit'))
+    if(!el){
+      el=document.createElement('details')
+      el.id='office-'+row.id+'-'+(row.units?'floor':'unit')
+      el.append(document.createElement('summary'))
+      parent.append(el)
+    }
+    el.firstChild.textContent=row[lang]+'  ·  '+counts(row)
+    if(row.units)row.units.forEach(u=>entry(el,u))
+    else for(const person of row.people){
+      let p=$('worker-'+person.id)
+      if(!p){
+        p=document.createElement('p')
+        p.id='worker-'+person.id
+        el.append(p)
+      }
+      p.textContent=digits(person[lang])+' · '+(person.working?WORK[person.working][fa?1:2]:t('Idle','بدون کار جاری'))
+    }
+  }
+  administration(view).forEach(f=>entry($('floors'),f))
+}

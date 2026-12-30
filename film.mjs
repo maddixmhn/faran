@@ -86,9 +86,9 @@ export function film(canvas,go,back){
   }
   function campus(){
     const {children,all,mobile}=model
-    const points=mobile?[[130,219],[386,245],[130,454],[386,485],[130,690],[386,730]]:
+    const points=mobile?[[130,219],[386,245],[95,495],[414,495],[130,690],[386,730]]:
       [[450,208],[173,285],[727,285],[173,510],[727,510],[450,607]]
-    const cx=mobile?258:450,cy=mobile?397:365
+    const cx=mobile?258:450,cy=mobile?370:365
     for(const [x,y] of points){
       for(const d of [-11,11]){
         c.setLineDash([3,5]);line([[x+d,y],[cx+d,cy]],null,.9);c.setLineDash([])
@@ -105,12 +105,17 @@ export function film(canvas,go,back){
       if(!mobile&&Math.abs(x-cx)*.64+Math.abs(y-cy)>335)continue
       tree(x,y,.5+i%5*.14)
     }
-    for(const r of [1,.82,.59]){
-      c.beginPath();c.ellipse(cx,cy,62*r,29*r,0,0,7);c.fillStyle=paper;c.fill();c.stroke()
-    }
-    for(let i=-3;i<=3;i++){
-      c.beginPath();c.moveTo(cx,cy);c.quadraticCurveTo(cx+i*5,cy-57+Math.abs(i)*8,cx+i*10,cy);c.stroke()
-    }
+    const hall={id:'admin',label:['Administration','ساختمان اداری']}
+    c.save()
+    c.translate(cx,cy)
+    line([[-55,18],[-55,-40],[55,-40],[55,18],[-55,18]],paper)
+    for(let i=-42;i<=42;i+=14)line([[i-3,17],[i-3,-36],[i+3,-36],[i+3,17]],ink)
+    line([[-64,-40],[0,-72],[64,-40],[-64,-40]],paper,2)
+    dot(0,-53,6)
+    for(let i=0;i<3;i++)line([[-59-i*4,19+i*4],[59+i*4,19+i*4]],null,2)
+    c.restore()
+    tag(hall,cx,cy+49,18,mobile?128:180)
+    hits.push({n:hall,x:cx,y:cy-9,w:134,h:128})
     children.forEach((n,i)=>building(n,...points[i],all.filter(a=>a.parent===n.id),mobile?1:1.13))
   }
   function detail(){
@@ -228,7 +233,7 @@ export function film(canvas,go,back){
     const r=canvas.getBoundingClientRect(),x=((e.clientX-r.left)*canvas.width/width-ox)/scale,y=((e.clientY-r.top)*canvas.height/height-oy)/scale
     return hits.find(h=>Math.abs(x-h.x)<h.w/2&&Math.abs(y-h.y)<h.h/2)
   }
-  function enter(h){if(h){focus=h;go(h.n.id)}}
+  function enter(h){if(h?.n.id==='admin')return go('admin');if(h){focus=h;go(h.n.id)}}
   canvas.onpointermove=e=>{hover=pick(e);canvas.style.cursor=hover?'pointer':'default';if(motion.matches)draw(performance.now())}
   canvas.onpointerleave=()=>hover=null
   canvas.onclick=e=>enter(pick(e))

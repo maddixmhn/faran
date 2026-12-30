@@ -18,3 +18,4 @@ android/build/
 evaluator/
 
 /pages-dist/
+.administration-shots-*/

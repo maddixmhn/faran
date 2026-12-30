@@ -103,11 +103,28 @@ export function campusMap(canvas,pick){
   function hit(e){
     const x=e.offsetX,y=e.offsetY
     return (labels.find(b=>x>=b.left&&x<=b.left+b.width&&y>=b.top&&y<=b.top+25)
-      ??nodes.find(n=>Math.hypot(n.x-x,n.y-y)<14))?.d.desk
+      ??nodes.filter(n=>Math.hypot(n.x-x,n.y-y)<14).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0])?.d.desk
+  }
+  function select(step){
+    const desks=state.view.desks
+    const index=desks.findIndex(d=>d.desk===hover)
+    const current=desks[(index+step+desks.length)%desks.length]
+    hover=current?.desk
+    if(current)canvas.setAttribute('aria-label',state.label(current))
+    refresh()
+  }
+  canvas.onfocus=()=>{if(!hover)select(1)}
+  canvas.onblur=()=>{hover=null;refresh()}
+  canvas.onkeydown=e=>{
+    if(e.key==='Enter'&&hover)pick(hover)
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault()
+      select(e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1)
+    }
   }
   canvas.onclick=e=>{const id=hit(e);if(id)pick(id)}
   canvas.onpointermove=e=>{hover=hit(e);canvas.style.cursor=hover?'pointer':'';if(state.paused)refresh()}
-  canvas.onpointerleave=()=>{hover=null;refresh()}
+  canvas.onpointerleave=()=>{if(globalThis.document?.activeElement!==canvas)hover=null;refresh()}
   const resize=new ResizeObserver(refresh);resize.observe(canvas)
   const observer=globalThis.IntersectionObserver&&new IntersectionObserver(([e])=>{visible=e.isIntersecting;refresh()})
   observer?.observe(canvas)
