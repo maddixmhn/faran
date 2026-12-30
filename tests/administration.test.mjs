@@ -102,3 +102,19 @@ test('keyboard focus names a map desk, moves to the next and opens it',async()=>
   }
   map.stop()
 })
+
+import {existsSync,readFileSync as readText} from 'node:fs'
+import {posix} from 'node:path'
+test('the container holds every module the room and its page import',()=>{
+  const copied=readText('Dockerfile','utf8').match(/^COPY .*/gm).join(' '),allowed=readText('.dockerignore','utf8').split('\n'),seen=new Set(),todo=['room.mjs','view.mjs']
+  while(todo.length){
+    const file=todo.pop()
+    if(seen.has(file))continue
+    seen.add(file)
+    assert.ok(existsSync(file),file)
+    assert.ok(copied.split(/\s+/).includes(file),file+' is not copied in the Dockerfile')
+    assert.ok(allowed.includes('!'+file),file+' is shut out by .dockerignore')
+    for(const m of readText(file,'utf8').matchAll(/(?:from|import)\s*\(?['"](\.[^'"]+)['"]/g))todo.push(posix.join(posix.dirname(file),m[1]))
+  }
+  assert.ok(seen.has('campus/administration.mjs'))
+})

@@ -20,6 +20,7 @@ docs/SEMINAR-PRINT.html
 !room.css
 !campus/
 campus/**
+!campus/administration.mjs
 !campus/room.mjs
 !campus/sim.mjs
 !campus/university.mjs
