@@ -51,3 +51,11 @@ td,th{font-size:12px}
 }
 *{scrollbar-width:none}::-webkit-scrollbar{display:none}
 @media(max-width:520px){header #desk,header button{padding:6px;font-size:12px}header #brand{line-height:1.2;font-size:12px}}
+#offices{color:inherit;background:white;max-height:90svh}
+.dark #offices{background:black}
+#offices form{float:inline-end}
+#floors summary{padding:14px 0;border-top:1px solid;cursor:pointer;font-weight:bold}
+#floors details details{margin-inline-start:12px;border-inline-start:1px solid;padding-inline-start:12px}
+#floors details details summary{font-weight:normal}
+#floors p{margin:5px 12px}
+#edge{flex-wrap:wrap}

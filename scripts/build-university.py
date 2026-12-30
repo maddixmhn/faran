@@ -2,7 +2,8 @@
 from html import escape
 from pathlib import Path
 
-from studio_layout import render_home
+import json
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 OFFICIAL = "https://faran.ac.ir/"
@@ -101,7 +102,7 @@ for slug, (name, undergraduate, graduate) in faculties.items():
     pages[slug] = (name, "رشته‌های این گروه در منوی رسمی فاران مهر دانش به تفکیک مقطع درج شده‌اند.", details)
 
 NAV = [("خانه", "/"), ("دربارهٔ FaranLMS", route("about")), ("دانشکده‌ها", route("faculties")),
-       ("پذیرش", route("admissions")), ("آموزش", route("education")),
+       ("ساختار اداری", route("administration")), ("پذیرش", route("admissions")), ("آموزش", route("education")),
        ("پژوهش", route("research")), ("خدمات دانشجویی", route("student-services")),
        ("تماس", route("contact"))]
 
@@ -171,9 +172,45 @@ def page(slug, title, intro, items):
     '''
     return frame(title, intro, route("faculties") if slug in faculties else current, body)
 
+def administration():
+    # Import the chart itself. Do not ship simulation data to public visitors.
+    units = json.loads(subprocess.check_output([
+        "node", "--input-type=module", "-e",
+        "import {UNITS} from './campus/university.mjs'; console.log(JSON.stringify(UNITS))"
+    ], cwd=ROOT))
+
+    def tree(lang, parent=None):
+        children = [u for u in units if u["parent"] == parent]
+        if not children:
+            return ""
+        return "<ul>" + "".join(
+            f'<li id="{lang}-{escape(u["id"])}">{escape(u[lang])}{tree(lang, u["id"])}</li>'
+            for u in children) + "</ul>"
+
+    def section(lang, direction, title, intro, labels, switch, target):
+        menu = "".join(link(label, url, ' aria-current="page"' if url == route("administration") else "")
+                       for label, (_, url) in zip(labels, NAV))
+        return f'''<div id="{lang}" lang="{lang}" dir="{direction}">
+<header class="wrap identity-nav"><a class="identity" href="/"><img src="/tower.svg" width="42" height="42" alt="ARX"> FaranLMS</a>
+<a href="#{target}" lang="{target}">{switch}</a><nav>{menu}</nav></header>
+<section class="page-intro"><div class="wrap"><h1>{title}</h1><p>{intro}</p></div></section>
+<div class="wrap directory">{tree(lang)}</div></div>'''
+
+    en = section("en", "ltr", "Administration",
+                 "Unit names and reporting lines follow the institute’s published chart. The chart does not establish approval rights. The demo invents the staff, tasks, workloads and service times.",
+                 ["Home", "About", "Faculties", "Administration", "Admissions", "Education", "Research", "Student services", "Contact"], "فارسی", "fa")
+    fa = section("fa", "rtl", "ساختار اداری",
+                 "نام واحدها و جایگاه آن‌ها از نمودار منتشرشدهٔ مؤسسه گرفته شده است. این نمودار اختیار تأیید درخواست‌ها را مشخص نمی‌کند. کارکنان، کارها، بار کاری و زمان رسیدگی در نسخهٔ نمایشی ساختگی‌اند.",
+                 [name for name, _ in NAV], "English", "en")
+    return f'''<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration | FaranLMS</title><link rel="stylesheet" href="/university.css">
+<body class="administration"><main>{en}{fa}</main></body></html>
+'''
+
 def main():
     (ROOT / "university").mkdir(exist_ok=True)
-    (ROOT / "index.html").write_text(render_home(), encoding="utf-8")
+    (ROOT / "university" / "administration.html").write_text(administration(), encoding="utf-8")
     for slug, (title, intro, items) in pages.items():
         (ROOT / "university" / f"{slug}.html").write_text(page(slug, title, intro, items), encoding="utf-8")
     print(f"Rendered {len(pages) + 1} public university pages.")
