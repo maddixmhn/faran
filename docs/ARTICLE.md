@@ -19,7 +19,7 @@ FaranLMSی که در این مقاله بررسی می‌شود یک نمونه�
 
 ## نتیجه و دامنهٔ اعتبار
 
-۲٬۰۰۰ شناسهٔ نقش در دفتر بایگانی و کاتالوگ عمومی تطبیق داده شدند. این شمارش پوشش شواهد همان آزمایش را گزارش می‌کند. نتیجه دربارهٔ یادگیری دانشجو، صلاحیت مدرس، خودمختاری نقش یا ظرفیت هم‌زمان دانشگاه به اندازه‌گیری جداگانه نیاز دارد. صفحات عمومی برای مشاهده و بازبینی شواهد در دسترس‌اند و تصاویر کنسول‌های محلی به اجرای ثبت‌شده در زمان آزمایش تعلق دارند. [فایل شواهد](https://faran-mu.vercel.app/docs/seminar-results.json)
+۲٬۰۰۰ شناسهٔ نقش در دفتر بایگانی و کاتالوگ عمومی تطبیق داده شدند. این شمارش پوشش شواهد همان آزمایش را گزارش می‌کند. نتیجه دربارهٔ یادگیری دانشجو، صلاحیت مدرس، خودمختاری نقش یا ظرفیت هم‌زمان دانشگاه به اندازه‌گیری جداگانه نیاز دارد. صفحات عمومی برای مشاهده و بازبینی شواهد در دسترس‌اند و تصاویر کنسول‌های محلی به اجرای ثبت‌شده در زمان آزمایش تعلق دارند. [فایل شواهد](https://faranlms.vercel.app/docs/seminar-results.json)
 
 ## نقشهٔ تعاملی زیرساخت
 
@@ -27,7 +27,7 @@ FaranLMSی که در این مقاله بررسی می‌شود یک نمونه�
 
 ![نقشهٔ نمونهٔ وابستگی سرویس‌ها در ویرایشگر Homelable](homelable-infrastructure.jpg)
 
-<!-- figure destinations -->[باز کردن نقشهٔ تعاملی زیرساخت](https://faran-mu.vercel.app/topology/index.html?design=faran-infrastructure)
+<!-- figure destinations -->[باز کردن نقشهٔ تعاملی زیرساخت](https://faranlms.vercel.app/topology/index.html?design=faran-infrastructure)
 
 ## منابع
 
@@ -63,7 +63,7 @@ Docker Desktop را راه‌اندازی کنید و با docker ps بالا ب
 
 ![تصویر گزارش خروجی اجرای محلی](execution-evidence.png)
 
-<!-- figure destinations -->[رسید بایگانی‌شدهٔ اجرای ثبت‌نام](https://faran-mu.vercel.app/docs/execution-evidence.json)
+<!-- figure destinations -->[رسید بایگانی‌شدهٔ اجرای ثبت‌نام](https://faranlms.vercel.app/docs/execution-evidence.json)
 
 
 ## ضمیمهٔ فنی زبان‌ها و الگوریتم‌ها
@@ -106,22 +106,22 @@ trace-enrol.php از API داخلی Moodle برای ثبت‌نام و بازخ�
 
 ![صفحهٔ عمومی پروژه و مسیر ورود به داشبورد و اسناد](faculty-home.png)
 
-<!-- figure destinations -->[باز کردن صفحهٔ عمومی فعلی](https://faran-mu.vercel.app/)
+<!-- figure destinations -->[باز کردن صفحهٔ عمومی فعلی](https://faranlms.vercel.app/)
 
 ![دفتر رویدادهای نیمسال آزمایشی در نسخهٔ وب](faculty-semester.png)
 
-<!-- figure destinations -->[باز کردن دفتر نیمسال در وب](https://faran-mu.vercel.app/docs/semester-web.html)
+<!-- figure destinations -->[باز کردن دفتر نیمسال در وب](https://faranlms.vercel.app/docs/semester-web.html)
 
 
 ## نمودارهای معماری و گردش‌کار
 
 ![معماری ثبت‌نام و مسیر تحویل شواهد از Paperclip تا ارزیاب](service-graph.svg)
 
-<!-- figure destinations -->[نقشهٔ تعاملی مرتبط](https://faran-mu.vercel.app/topology/index.html?design=faran-infrastructure) · [نسخهٔ کامل نمودار](https://faran-mu.vercel.app/docs/service-graph.svg)
+<!-- figure destinations -->[نقشهٔ تعاملی مرتبط](https://faranlms.vercel.app/topology/index.html?design=faran-infrastructure) · [نسخهٔ کامل نمودار](https://faranlms.vercel.app/docs/service-graph.svg)
 
 ![نمودار گردش‌کار نیمسال بر اساس گره‌های فایل تعریف n8n](semester-workflow.svg)
 
-<!-- figure destinations -->[مرور گردش‌کارها و دفتر اجرا در وب](https://dr-soleimani-evaluator.vercel.app/lab/index.html#university) · [نسخهٔ کامل نمودار](https://faran-mu.vercel.app/docs/semester-workflow.svg)
+<!-- figure destinations -->[مرور گردش‌کارها و دفتر اجرا در وب](https://dr-soleimani-evaluator.vercel.app/lab/index.html#university) · [نسخهٔ کامل نمودار](https://faranlms.vercel.app/docs/semester-workflow.svg)
 
 <!-- BEGIN SYSTEM ASSESSMENT -->
 ## ارزیابی نسخهٔ جاری سامانهٔ FaranLMS و ارزیاب مستقل
@@ -168,7 +168,7 @@ trace-enrol.php از API داخلی Moodle برای ثبت‌نام و بازخ�
 | پاسخ آنلاین و ربات | پرسش دانشجو، دانش‌نامه و مسیر ارجاع به کارشناس | تیم‌ها، مسئولیت و مسیر تحویل در طرح آزمایشی نمایش دارند. دقت پاسخ و زمان انتظار پشتیبانی سنجیده نشده‌اند |
 | روابط عمومی و شبکه‌های اجتماعی | پیش‌نویس، کانال و مسئول تأیید | فرایند طراحی شده است. حساب رسمی یا انتشار واقعی بخشی از پایلوت نیست |
 
-شرح درخواست کتبی و رأی شورا از پرسش‌های رسمی ارشد گرفته شد. ابزار پرونده، نبود مدرک، ورود تاریخ نامعتبر، هم‌زمانی درخواست با آغاز آزمون، انتظار رأی، تصمیم فاقد شاهد، رد و تأیید مستند را تشخیص می‌دهد. برای تأیید پس از شروع امتحان، پاسخ ابزار استعلام تاریخ اثر از آموزش است. این انتخاب محافظه‌کارانهٔ طراحی برای جلوگیری از اعمال خودکار تفسیر مبهم زمان است. [بررسی پرونده](https://faran-mu.vercel.app/topology/term-review.html) · [منبع قواعد](https://faran.ac.ir/?page_id=3489)
+شرح درخواست کتبی و رأی شورا از پرسش‌های رسمی ارشد گرفته شد. ابزار پرونده، نبود مدرک، ورود تاریخ نامعتبر، هم‌زمانی درخواست با آغاز آزمون، انتظار رأی، تصمیم فاقد شاهد، رد و تأیید مستند را تشخیص می‌دهد. برای تأیید پس از شروع امتحان، پاسخ ابزار استعلام تاریخ اثر از آموزش است. این انتخاب محافظه‌کارانهٔ طراحی برای جلوگیری از اعمال خودکار تفسیر مبهم زمان است. [بررسی پرونده](https://faranlms.vercel.app/topology/term-review.html) · [منبع قواعد](https://faran.ac.ir/?page_id=3489)
 
 ### ۳. اجزای فنی و مرز مسئولیت
 
@@ -217,7 +217,7 @@ trace-enrol.php از API داخلی Moodle برای ثبت‌نام و بازخ�
 | بازپخش ارزیاب، ۷ حالت | مسیر سالم با صفر اخطار، چهار حالت نقض شناسایی‌شده و دو ورودی نامعتبر ردشده | حساسیت روی نقض‌های انتخاب‌شده سنجیده شد. این اعداد برآورد آماری نرخ خطای واقعی نیستند |
 | قواعد حذف نیمسال، ۹ آزمون | ۹ عبور از آزمون شامل دادهٔ ناقص، مرز زمانی، نبود رأی و تأیید مستند | رفتار تابع تحت ورودی‌های تعریف‌شده تأیید شد. رأی‌سازی یا حذف در مؤسسه انجام نشده است |
 
-در مطالعهٔ موردی ظرفیت، شناسه‌های درخواست به ترتیب <bdi>bda74bcc3c894d7dbb506d92a3c1bcf4-0</bdi> و <bdi>bda74bcc3c894d7dbb506d92a3c1bcf4-1</bdi> بودند. مقصد پس از آزمون فقط یک عضو داشت. درخواست دوم عضویت مبدأ خود را حفظ کرد. در تحلیل انتقال، موفقیت به حفظ سازگاری هر دو گروه تعریف می‌شود و صرف دریافت پاسخ موفق HTTP برای پذیرش کافی نیست. [فایل شواهد و رسیدها](https://faran-mu.vercel.app/docs/seminar-results.json)
+در مطالعهٔ موردی ظرفیت، شناسه‌های درخواست به ترتیب <bdi>bda74bcc3c894d7dbb506d92a3c1bcf4-0</bdi> و <bdi>bda74bcc3c894d7dbb506d92a3c1bcf4-1</bdi> بودند. مقصد پس از آزمون فقط یک عضو داشت. درخواست دوم عضویت مبدأ خود را حفظ کرد. در تحلیل انتقال، موفقیت به حفظ سازگاری هر دو گروه تعریف می‌شود و صرف دریافت پاسخ موفق HTTP برای پذیرش کافی نیست. [فایل شواهد و رسیدها](https://faranlms.vercel.app/docs/seminar-results.json)
 
 بازبینی ۲۵ نوامبر ۲۰۲۶، ۹ آزمون پیاده‌سازی ارزیاب، ۹ آزمون فرم حذف نیمسال و ۷ بازپخش یادشده را دوباره اجرا کرد. برای هر یک از ۲٬۰۰۰ ردیف، شناسهٔ نقش، مدیر، وظیفه، اجرا، زمان وقوع، وضعیت و پرچم دادهٔ ساختگی در سه نسخهٔ دفتر SQLite فقط‌خواندنی، خروجی JSON و کاتالوگ ارزیاب یکسان بودند. اثر انگشت SHA-256 خروجی عمومی بایگانی با مقدار ثبت‌شده در کاتالوگ نیز تطبیق داشت. میزبان در بازبینی جاری به موتور Docker پاسخ نداد. نتیجه‌های مربوط به n8n، Redis و Moodle از شواهد بایگانی‌شدهٔ ۲۴ نوامبر خوانده شده‌اند و اجرای تازهٔ کانتینرها برای این نسخه ثبت نشده است.
 
@@ -242,11 +242,11 @@ trace-enrol.php از API داخلی Moodle برای ثبت‌نام و بازخ�
 | زنده‌بودن عملیات | سایت ایستا و محیط اجرای آزمایشی مرزهای جدا دارند | کنترل دسترسی، نگهداری امن شواهد مستمر، مشاهدهٔ قطعی سرویس و آزمون بازیابی |
 | کیفیت تصمیم آموزشی و پوشش ایجنت‌ها | نگاشت نقش و سابقهٔ اجرا وجود دارد | تعریف روبریک ویژهٔ هر نوع نقش و آزمون کار مستقل با شاهد قابل بازبینی |
 
-برای بازبینی ریزداده می‌توان شناسهٔ نقش یا دانشجو را از نوار بالای نقشه جست‌وجو کرد. جدول برنامهٔ آزمایشی و دفتر اجرا از گزارش قابل دانلودند. برای انتخاب ابزار، مبنای کار بازاستفاده از Homelable، Moodle، Paperclip، n8n و Papa Parse با حفظ مرز داده و نقش بوده است. توضیح یک قابلیت در نقشه برای قبول آزمون اجرای آن کافی نیست. [نمای سازمانی](https://faran-mu.vercel.app/topology/index.html?design=faran-official-structure) · [نمای تمام نقش‌ها و دانشجویان](https://faran-mu.vercel.app/topology/index.html?design=faran-university) · [آزمایشگاه ارزیابی](https://dr-soleimani-evaluator.vercel.app/lab/index.html)
+برای بازبینی ریزداده می‌توان شناسهٔ نقش یا دانشجو را از نوار بالای نقشه جست‌وجو کرد. جدول برنامهٔ آزمایشی و دفتر اجرا از گزارش قابل دانلودند. برای انتخاب ابزار، مبنای کار بازاستفاده از Homelable، Moodle، Paperclip، n8n و Papa Parse با حفظ مرز داده و نقش بوده است. توضیح یک قابلیت در نقشه برای قبول آزمون اجرای آن کافی نیست. [نمای سازمانی](https://faranlms.vercel.app/topology/index.html?design=faran-official-structure) · [نمای تمام نقش‌ها و دانشجویان](https://faranlms.vercel.app/topology/index.html?design=faran-university) · [آزمایشگاه ارزیابی](https://dr-soleimani-evaluator.vercel.app/lab/index.html)
 
 ### منابع تکمیلی
 
-- مؤسسهٔ فاران مهر دانش. نمودار سازمانی، معرفی، رشته‌ها، مقررات، شهریه، پژوهش و راهنمای درگاه‌ها. [راهنما و فهرست پیوندهای بازخوانی‌شده](https://faran-mu.vercel.app/topology/campus-sources.html)
+- مؤسسهٔ فاران مهر دانش. نمودار سازمانی، معرفی، رشته‌ها، مقررات، شهریه، پژوهش و راهنمای درگاه‌ها. [راهنما و فهرست پیوندهای بازخوانی‌شده](https://faranlms.vercel.app/topology/campus-sources.html)
 - Little, J. D. C. (1961). A Proof for the Queuing Formula L = λW. [Operations Research](https://doi.org/10.1287/opre.9.3.383)
 - Lamport, L. (1978). Time, Clocks, and the Ordering of Events in a Distributed System. [متن نویسنده](https://lamport.org/pubs/time-clocks.pdf)
 - Van der Aalst, W. et al. (2012). Process Mining Manifesto. [نسخهٔ ناشر](https://doi.org/10.1007/978-3-642-28108-2_19)

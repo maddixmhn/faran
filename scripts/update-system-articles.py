@@ -162,7 +162,7 @@ def main():
     parser.add_argument("--web-only", action="store_true", help="Update HTML and Markdown without rendering another PDF")
     args = parser.parse_args()
     assessment = (ROOT / "docs/SYSTEM-EVALUATION.md").read_text(encoding="utf-8")
-    source_link = "https://faran-mu.vercel.app/docs/seminar-results.json"
+    source_link = "https://faranlms.vercel.app/docs/seminar-results.json"
     for key, root in (("faran", ROOT), ("evaluator", args.evaluator.resolve(strict=True))):
         docs = root / "docs"
         manuscript = docs / "ARTICLE.md"

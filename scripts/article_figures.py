@@ -1,7 +1,7 @@
 """Public destinations for the figures shared by the seminar and evaluator articles."""
 import html
 
-FARAN = "https://faran-mu.vercel.app"
+FARAN = "https://faranlms.vercel.app"
 EVALUATOR = "https://dr-soleimani-evaluator.vercel.app"
 
 

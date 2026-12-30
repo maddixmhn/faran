@@ -3,7 +3,7 @@ const web = new URL('./www/', import.meta.url);
 await rm(web, { recursive: true, force: true });
 await mkdir(web, { recursive: true });
 await cp(new URL('./desk/',import.meta.url),new URL('desk/',web),{recursive:true})
-const files = ['campus/administration.mjs','portal.html','campus/engine.mjs','tower.svg','film.mjs','room.css', 'view.mjs', 'updates.mjs', 'campus/room.mjs', 'index.html', 'login.html', 'dashboard.html', 'site.css', 'university.css', 'app.js', 'studio.css', 'studio.js', 'sw.js', 'manifest.webmanifest', 'icon.svg'];
+const files = ['campus/administration.mjs','portal.html','campus/engine.mjs','tower.svg','film.mjs','room.css', 'view.mjs', 'updates.mjs', 'campus/room.mjs', 'index.html', 'login.html', 'gate.js', 'library/index.html', 'library/library.css', 'library/library.mjs', 'library/items.mjs', 'dashboard.html', 'site.css', 'university.css', 'app.js', 'studio.css', 'studio.js', 'sw.js', 'manifest.webmanifest', 'icon.svg'];
 files.push('campus/console.html', 'campus/console.css', 'campus/console.mjs', 'campus/scene.mjs', 'campus/sim.mjs', 'campus/university.mjs', 'topology/brand/Vazirmatn.woff2');
 files.push(
   'docs/AGENT-SKILLS-CATALOG.md',

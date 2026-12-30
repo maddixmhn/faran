@@ -7,7 +7,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 OFFICIAL = "https://faran.ac.ir/"
-GITHUB = "https://github.com/maddixmhn/faran"
+GITHUB = "https://github.com/maddixmhn/faranlms"
 MAP = "/topology/index.html?design=faran-official-structure"
 PROGRAMS = OFFICIAL + "عنوان-رشتهها/"
 LMS = "https://faranlms.com/"
@@ -87,7 +87,7 @@ pages = {
          item("مدیریت نیمسال", "فرایندها و شواهد الکترونیکی سناریوی آموزشی.", "/docs/semester-web.html"),
          item("نقشهٔ زیرساخت آزمایش", "نقشهٔ سرویس‌ها و ارتباط میان مؤلفه‌ها.", "/topology/index.html?design=faran-infrastructure"),
          item("ورود به نمونهٔ آزمایشی", "دسترسی به پنل محلی پروژه با حساب نمونه.", "/login.html"),
-         item("پروژهٔ ارزیابی سیستم", "پروژهٔ درس ارزیابی کارایی سیستم‌های کامپیوتری، استاد دکتر علی سلیمانی.", "https://sievert-eval.vercel.app/"),
+         item("پروژهٔ ارزیابی سیستم", "پروژهٔ درس ارزیابی کارایی سیستم‌های کامپیوتری، استاد دکتر علی سلیمانی.", "https://x-ray-eval.vercel.app/"),
          item("مخزن پروژه", "کد، مستندات و راهنمای راه‌اندازی فارسی.", GITHUB)]),
 }
 

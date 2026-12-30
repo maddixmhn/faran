@@ -5,9 +5,9 @@
 
 <div align="center">
 
-[**صفحهٔ ارائهٔ درس**](https://faran-mu.vercel.app/docs/presentation.html) · [**دانلود جزوهٔ ارائه (PDF)**](https://faran-mu.vercel.app/docs/seminar-presentation.pdf)
+[**صفحهٔ ارائهٔ درس**](https://faranlms.vercel.app/docs/presentation.html) · [**دانلود جزوهٔ ارائه (PDF)**](https://faranlms.vercel.app/docs/seminar-presentation.pdf)
 
-[**دانلود گزارش سمینار (PDF)**](https://faran-mu.vercel.app/docs/faran-seminar.pdf) · [**خواندن مقاله**](docs/article.html) · [**راهنمای فارسی Docker**](docs/QUICKSTART-FA.md)
+[**دانلود گزارش سمینار (PDF)**](https://faranlms.vercel.app/docs/faran-seminar.pdf) · [**خواندن مقاله**](docs/article.html) · [**راهنمای فارسی Docker**](docs/QUICKSTART-FA.md)
 
 </div>
 
@@ -16,11 +16,11 @@
 
 ![۲۰۰۰ دانشجوی ایجنت دور میزهای دانشگاه](docs/campus-live.png)
 
-یک نیمسال کامل با ۲۰۰۰ دانشجوی ایجنت و همهٔ واحدهای چارت: [ورود به اتاق فرمان](https://faran-mu.vercel.app/campus/console.html) (admin / admin). شرح کامل، روش اجرا و نتایج: [CAMPUS](docs/CAMPUS.md).
+یک نیمسال کامل با ۲۰۰۰ دانشجوی ایجنت و همهٔ واحدهای چارت: [ورود به اتاق فرمان](https://faranlms.vercel.app/campus/console.html) (admin / admin). شرح کامل، روش اجرا و نتایج: [CAMPUS](docs/CAMPUS.md).
 
 ## برنامهٔ Android
 
-فایل APK امضاشده به همراه SHA-256 در [GitHub Releases](https://github.com/maddixmhn/faran/releases) قرار می‌گیرد. برای ساخت از کد، Node.js 22، JDK 21 و Android SDK 36 نیاز است. حداقل نسخهٔ نصب Android 7.0 است.
+فایل APK امضاشده به همراه SHA-256 در [GitHub Releases](https://github.com/maddixmhn/faranlms/releases) قرار می‌گیرد. برای ساخت از کد، Node.js 22، JDK 21 و Android SDK 36 نیاز است. حداقل نسخهٔ نصب Android 7.0 است.
 
 ```bash
 npm ci
@@ -49,8 +49,8 @@ python scripts/start.py
 - **درس:** سمینار
 - **استاد ارائه:** دکتر سعید شکراللهی
 - **دانشجو:** محمد مهرانی
-- **مخزن:** [github.com/maddixmhn/faran](https://github.com/maddixmhn/faran)
-- **نسخهٔ نمایشی وب:** [faran-mu.vercel.app](https://faran-mu.vercel.app)
+- **مخزن:** [github.com/maddixmhn/faranlms](https://github.com/maddixmhn/faranlms)
+- **نسخهٔ نمایشی وب:** [faranlms.vercel.app](https://faranlms.vercel.app)
 - **ارزیاب همراه:** [مخزن X-RAY](https://github.com/maddixmhn/dr-soleimani-evaluator) · [نسخهٔ وب](https://dr-soleimani-evaluator.vercel.app)
 
 > نام اشخاص در اطلاعات پروژه/درس به کار رفته است. ایجنت‌های نمونه شخصیت یا گفتار افراد واقعی را بازسازی نمی‌کنند؛ آن‌ها نقش‌های نرم‌افزاریِ شبیه‌سازی‌شده با دامنهٔ کار و اختیار مشخص‌اند. وظایف حساس آموزشی، دسترسی، انتشار و تصمیم دربارهٔ دانشجو نیازمند بازبینی مسئول انسانی هستند.
@@ -166,7 +166,7 @@ infra/workflow/               Compose، نمونهٔ n8n و runbook
 
 ## ارائه و دسترسی
 
-[سامانه](https://faran-mu.vercel.app/) · [ارائهٔ درسی و نسخهٔ چاپی](https://faran-mu.vercel.app/docs/seminar.html) · [مقاله](docs/ARTICLE.md) · [کد پروژه](https://github.com/maddixmhn/faran)
+[سامانه](https://faranlms.vercel.app/) · [ارائهٔ درسی و نسخهٔ چاپی](https://faranlms.vercel.app/docs/seminar.html) · [مقاله](docs/ARTICLE.md) · [کد پروژه](https://github.com/maddixmhn/faranlms)
 گراف ایستای پنج فایل هستهٔ دو پروژه با Graphify شامل ۵۰ گره، ۷۱ رابطه و ۹ اجتماع است. برای سرویس خلاصهٔ اجرا نمادی استخراج نشد. [دادهٔ گراف](docs/code-graph.json)
 
 ## انتشار روی Cloudflare Pages

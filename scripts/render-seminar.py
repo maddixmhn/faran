@@ -167,7 +167,7 @@ def result_tables(evidence):
                      "ورودی رد شد" if case["status"] == "invalid-input" else "تحلیل انجام شد",
                      "، ".join(f"{item['rule']} · {item['event']}" for item in case["findings"]) or "—")
                     for case in evidence["replay_checks"]]),
-                '<p>ورودی عمومی برای بازپخش در <a href="https://faran-mu.vercel.app/docs/semester-web.json">دفتر نیمسال</a> و اعداد این گزارش در <a href="https://faran-mu.vercel.app/docs/seminar-results.json">فایل شواهد محاسبات</a> منتشر شده‌اند.</p>']
+                '<p>ورودی عمومی برای بازپخش در <a href="https://faranlms.vercel.app/docs/semester-web.json">دفتر نیمسال</a> و اعداد این گزارش در <a href="https://faranlms.vercel.app/docs/seminar-results.json">فایل شواهد محاسبات</a> منتشر شده‌اند.</p>']
     return "".join(out)
 
 def references():

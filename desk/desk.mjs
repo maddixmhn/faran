@@ -222,6 +222,7 @@ function render(){
   $('#demo').textContent=t('Demo · Week ','نمونه · هفتهٔ ')+digits(view.week)
   search.placeholder=t('Search campus  /','جست‌وجوی دانشگاه  /')
   search.setAttribute('aria-label',search.placeholder)
+  $('#library').textContent=t('Archive','بایگانی')
   $('nav').replaceChildren()
   const nav=$('nav')
   nav.classList.toggle('open',menu)
