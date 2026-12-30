@@ -66,7 +66,7 @@ export async function start({ dir = path.join(HERE, 'data'), port = Number(proce
   let owed = 0;
   const uniTimer = setInterval(() => { if (!uni || !uniSpeed) return; owed += uniSpeed / 4; const n = Math.floor(owed / 15) * 15; if (n) { owed -= n; uni.advance(n); } }, 250);
 
-  const origins = new Set((env.CAMPUS_ORIGINS || 'https://sievert-eval.vercel.app').split(',').map(o => o.trim()).filter(Boolean));
+  const origins = new Set((env.CAMPUS_ORIGINS || 'https://x-ray-eval.vercel.app,https://sievert-eval.vercel.app').split(',').map(o => o.trim()).filter(Boolean));
   const misses = new Map(); // failed keys per minute
   const tools = {
     campus_overview: ['Agents, queue and policy of the campus', {}, () => campus.overview()],

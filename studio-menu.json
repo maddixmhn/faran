@@ -9,9 +9,9 @@
   "imageAlt": "نمای چارت سازمانی FaranLMS در نقشهٔ تعاملی",
   "preview": "/topology/index.html?design=faran-official-structure",
   "previewLabel": "باز کردن چارت سازمانی",
-  "peer": "https://sievert-eval.vercel.app",
+  "peer": "https://x-ray-eval.vercel.app",
   "peerName": "ارزیاب X-RAY",
-  "github": "https://github.com/maddixmhn/faran",
+  "github": "https://github.com/maddixmhn/faranlms",
   "nav": [
     [
       "خدمات دانشگاه",
@@ -31,7 +31,7 @@
     ],
     [
       "نظر استاد",
-      "https://sievert-eval.vercel.app/room/room.html?project=faran#review"
+      "https://x-ray-eval.vercel.app/room/room.html?project=faran#review"
     ]
   ],
   "primary": [
@@ -168,7 +168,7 @@
     [
       "برنامهٔ اندروید FaranLMS",
       "نسخهٔ ۱٫۳٫۰، نصب مستقیم روی Android ۷ و بالاتر.",
-      "https://github.com/maddixmhn/faran/releases/download/android-v1.3.0/faran-1.3.0.apk",
+      "https://github.com/maddixmhn/faranlms/releases/download/android-v1.3.0/faran-1.3.0.apk",
       "APK"
     ],
     [

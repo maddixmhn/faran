@@ -125,12 +125,12 @@ $('night').onchange=e=>refresh(e.target.checked?'on':'off')
 function install(){
   const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
   const commands=[
-    [t('Clone','دریافت پروژه'),'git clone https://github.com/maddixmhn/faran.git faran-room\ncd faran-room'],
-    [t('Build','ساخت تصویر'),'docker build -t faran-room:local .'],
-    [t('Start','شروع'),'docker run -d --name faran-room -e TZ='+zone+' -p 127.0.0.1:4600:4600 faran-room:local'],
-    [t('Stop','توقف'),'docker stop faran-room'],
-    [t('Restart','شروع دوباره'),'docker start faran-room'],
-    [t('Remove container, image and cloned folder including local edits','حذف کانتینر، تصویر و پوشه پروژه همراه تغییرات محلی'),'docker rm -f faran-room\ndocker image rm faran-room:local\ncd ..\n'+(os===1?'Remove-Item -Recurse -Force -LiteralPath .\\faran-room':'rm -rf -- ./faran-room')]]
+    [t('Clone','دریافت پروژه'),'git clone https://github.com/maddixmhn/faranlms.git\ncd faranlms'],
+    [t('Build','ساخت تصویر'),'docker build -t faranlms:local .'],
+    [t('Start','شروع'),'docker run -d --name faranlms -e TZ='+zone+' -p 127.0.0.1:4600:4600 faranlms:local'],
+    [t('Stop','توقف'),'docker stop faranlms'],
+    [t('Restart','شروع دوباره'),'docker start faranlms'],
+    [t('Remove container, image and cloned folder including local edits','حذف کانتینر، تصویر و پوشه پروژه همراه تغییرات محلی'),'docker rm -f faranlms\ndocker image rm faranlms:local\ncd ..\n'+(os===1?'Remove-Item -Recurse -Force -LiteralPath .\\faranlms':'rm -rf -- ./faranlms')]]
   $('install').innerHTML='<h2>'+t('Local installation','نصب محلی')+'</h2><div class="tools">'+['macOS','Windows','Linux'].map((name,i)=>'<button data-os="'+i+'" aria-pressed="'+(os===i)+'">'+name+'</button>').join('')+'</div><p>'+t('Requires Git and Docker. Run in order in ','به گیت و داکر نیاز دارید. دستورها را به ترتیب در ')+(os===1?'PowerShell':os===0?'zsh':'bash')+t('. Open ',' اجرا کنید. سپس باز کنید ')+ '<bdi>http://127.0.0.1:4600</bdi></p>'+commands.map(([name,cmd])=>'<b>'+name+'</b><pre dir="ltr">'+cmd+'</pre><button data-copy>'+t('Copy','کپی')+'</button><hr>').join('')
 }
 $('install').onclick=async e=>{

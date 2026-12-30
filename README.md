@@ -2,7 +2,7 @@
 
 [Open the FaranLMS and X-RAY desk](desk/index.html)
 
-[فارسی](README.fa.md) · [Live demo](https://faran-mu.vercel.app) · [Presentation](https://faran-mu.vercel.app/docs/presentation.html) · [Seminar report, PDF](https://faran-mu.vercel.app/docs/faran-seminar.pdf) · [Android app](https://github.com/maddixmhn/faran/releases)
+[فارسی](README.fa.md) · [Live demo](https://faranlms.vercel.app) · [Presentation](https://faranlms.vercel.app/docs/presentation.html) · [Seminar report, PDF](https://faranlms.vercel.app/docs/faran-seminar.pdf) · [Android app](https://github.com/maddixmhn/faranlms/releases)
 
 A Persian, right-to-left prototype of a virtual university where software agents carry out limited, defined teaching and operations tasks. It is a course project: a web dashboard, a command-line sample, container files and a research report. The documents it links to are in Persian.
 
@@ -19,7 +19,7 @@ The instructions below describe the earlier demos.
 
 ![2000 student agents around the university's desks](docs/campus-live.png)
 
-A whole term with 2000 student agents and every unit of the chart, in your browser: [open the control room](https://faran-mu.vercel.app/campus/console.html) (admin / admin). Run it on your own computer and let [X-RAY](https://github.com/maddixmhn/sievert) evaluate it: [how it works](docs/CAMPUS.en.md).
+A whole term with 2000 student agents and every unit of the chart, in your browser: [open the control room](https://faranlms.vercel.app/campus/console.html) (admin / admin). Run it on your own computer and let [X-RAY](https://github.com/maddixmhn/x-ray) evaluate it: [how it works](docs/CAMPUS.en.md).
 
 ## What is real and what is a sample
 
@@ -57,7 +57,7 @@ python faran.py status    # print the summary
 
 ## Android
 
-The signed APK and its SHA-256 are in [Releases](https://github.com/maddixmhn/faran/releases). It needs Android 7.0 or newer. To build an unsigned one you need Node.js 22, JDK 21 and Android SDK 36:
+The signed APK and its SHA-256 are in [Releases](https://github.com/maddixmhn/faranlms/releases). It needs Android 7.0 or newer. To build an unsigned one you need Node.js 22, JDK 21 and Android SDK 36:
 
 ```bash
 npm ci

@@ -58,7 +58,7 @@ test('Android only opens a newer GitHub APK after consent',async()=>{
   assert.equal(await run('1.5.0',false),'cancel')
   assert.equal(opened,'')
   assert.equal(await run('android-v1.10.0',true),'opened')
-  assert.match(opened,/github.com\/maddixmhn\/faran\/releases\/download\/android-v1.10.0\/release.apk$/)
+  assert.match(opened,/github.com\/maddixmhn\/faranlms\/releases\/download\/android-v1.10.0\/release.apk$/)
   await assert.rejects(run('../bad',true))
 })
 

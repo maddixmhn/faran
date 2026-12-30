@@ -23,7 +23,7 @@
 پیش‌نیازها Docker Desktop یا Docker Engine با افزونهٔ Compose، Git و Python 3.10 یا جدیدتر هستند. Docker باید روی حالت کانتینر لینوکس باشد. نصب نخست برای دریافت ایمیج‌ها، کد Moodle و مخزن ارزیاب اینترنت می‌خواهد.
 
 ```bash
-git clone https://github.com/maddixmhn/faran.git
+git clone https://github.com/maddixmhn/faranlms.git
 cd faran
 python scripts/start.py
 ```
