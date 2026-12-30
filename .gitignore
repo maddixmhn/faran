@@ -19,3 +19,8 @@ evaluator/
 
 /pages-dist/
 .administration-shots-*/
+
+# made by apple/build.sh
+/ios/
+/shots/
+*.ipa
