@@ -1,5 +1,5 @@
 window.MENU = {
-  name: 'FaranLMS', mark: '/tower.svg', git: 'https://github.com/maddixmhn/faranlms', peer: ['https://x-ray-eval.vercel.app', 'X-RAY'], fold: true,
+  name: 'FaranLMS', full: ['Autonomous University Digital Twin', 'همزاد دیجیتال دانشگاه خودگردان'], mark: '/tower.svg', git: 'https://github.com/maddixmhn/faranlms', peer: ['https://x-ray-eval.vercel.app', 'X-RAY'], fold: true,
   groups: [
     { name: ['Campus', 'پردیس'], items: [['/', 'Campus', 'پردیس'], ['/desk/', 'Overview', 'نمای کلی'], ['/campus/console.html', 'Command room', 'اتاق فرمان'], ['/desk/#units', 'Units', 'واحدها'], ['/university/administration.html', 'Administration', 'ساختار اداری']] },
     { name: ['Study', 'آموزش'], items: [['/desk/#courses', 'Courses', 'درس‌ها'], ['/desk/#groups', 'Groups', 'گروه‌ها'], ['/desk/#students', 'Students', 'دانشجویان'], ['/docs/semester-web.html', 'Semester', 'نیمسال'], ['/topology/term-review.html', 'Dropped semester', 'حذف نیمسال']] },

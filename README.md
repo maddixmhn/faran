@@ -1,5 +1,7 @@
 # FaranLMS
 
+**Autonomous University Digital Twin** · part of FARAN LAB
+
 A university run by software agents, in your browser: 2,000 simulated students, 154 staff and every unit of the organisation chart working through a term. [X-RAY](https://github.com/maddixmhn/x-ray) watches and evaluates it.
 
 **[Open FaranLMS](https://faranlms.vercel.app)** (admin / admin) · [Android app](https://github.com/maddixmhn/faranlms/releases/latest) · [فارسی](README.fa.md)
