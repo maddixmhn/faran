@@ -1,0 +1,67 @@
+# The start scripts on real machines: install, public address, X-RAY's key, a killed university, stop.
+name: install
+on:
+  pull_request:
+    paths: [install.sh, install.ps1, start.mjs, faranlms.cmd, .dockerignore, 'campus/**', .github/workflows/install.yml]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "install-${{ github.ref }}", cancel-in-progress: true }
+env:
+  FARAN_BRANCH: ${{ github.head_ref || github.ref_name }}
+jobs:
+  unix:
+    strategy: { fail-fast: false, matrix: { include: [{ os: ubuntu-latest, way: --github }, { os: macos-latest, way: --github }, { os: ubuntu-latest, way: --docker }] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: From nothing to a connected X-RAY
+        run: |
+          export FARAN_HOME=$RUNNER_TEMP/faran PATH=/usr/bin:/bin:/usr/sbin:/sbin; [ ${{ matrix.way }} = --github ] || export PATH=$PATH:/usr/local/bin
+          bash install.sh ${{ matrix.way }} > "$RUNNER_TEMP/out.txt" 2>&1 & 
+          for i in $(seq 170); do [ -f "$FARAN_HOME/xray-link.txt" ] && grep -q Watching "$RUNNER_TEMP/out.txt" && break; sleep 3; done
+          cat "$RUNNER_TEMP/out.txt"
+          link=$(head -1 "$FARAN_HOME/xray-link.txt"); key=${link##*key=}; echo "::add-mask::$key"; at=${link#*connect=}; at=${at%%&*}; at=${at//%3A/:}; at=${at//%2F//}
+          case $at in https://*) echo "public address: yes" ;; *) echo "::error::no tunnel worked here"; tail -40 "$FARAN_HOME/tunnel.log" | cut -c1-200; exit 1 ;; esac
+          [ "${{ matrix.way }}" = --github ] || grep -q 'runs (Docker)' "$RUNNER_TEMP/out.txt"
+          curl -fsS http://127.0.0.1:4700/room/room.html | grep -q X-RAY
+          curl -fsS -H "Authorization: Bearer $key" -H 'Origin: http://127.0.0.1:4700' -D - http://127.0.0.1:4600/api/university -o u.json | grep -i access-control-allow-origin
+          grep -q '"students":2000' u.json
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4600/api/university)" = 401 ]
+          PATH="$PATH:$FARAN_HOME/tools/node/bin:$(dirname "$(command -v node || echo /x/x)")"
+          cat > out.mjs <<'JS'
+          const m = await import(process.argv[2])
+          for (let i = 0; ; i++) try { await m.reachable(process.argv[3]); console.log('answers from outside'); break } catch (e) { if (i > 11) { console.log(e.message); process.exit(1) } await new Promise(r => setTimeout(r, 5000)) }
+          JS
+          outside() { node out.mjs "$FARAN_HOME/app/start.mjs" "$at"; }
+          outside
+          if [ "${{ matrix.way }}" = --github ]; then kill -9 "$(cat "$FARAN_HOME/campus.pid")"; else docker kill faranlms-campus; fi
+          for i in $(seq 25); do sleep 3; grep -q 'is back' "$RUNNER_TEMP/out.txt" && break; done
+          curl -fsS http://127.0.0.1:4600/api/health | grep faran-campus; outside; echo "came back after a kill"
+          bash install.sh --stop; sleep 14; ! curl -fs -m 3 http://127.0.0.1:4600/api/health
+  windows:
+    strategy: { fail-fast: false, matrix: { shell: [powershell, pwsh] } }
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: From nothing to a connected X-RAY
+        env: { WHICH: "${{ matrix.shell }}" }
+        shell: pwsh
+        run: |
+          $env:FARAN_HOME = "$env:RUNNER_TEMP\faran"; $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0;$env:ProgramFiles\PowerShell\7"
+          $out = "$env:RUNNER_TEMP\out.txt"
+          Start-Process $env:WHICH -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"`$env:PSModulePath=''; & ([scriptblock]::Create([IO.File]::ReadAllText('$PWD\install.ps1'))) --github`"" -RedirectStandardOutput $out -RedirectStandardError "$out.err"
+          for ($i = 0; $i -lt 170; $i++) { if ((Test-Path "$env:FARAN_HOME\xray-link.txt") -and (Select-String Watching $out -Quiet)) { break }; Start-Sleep 3 }
+          Get-Content $out, "$out.err"
+          if (@(Get-Content "$env:FARAN_HOME\xray-link.txt")[0] -notmatch '#connect=(.+)&key=(.+)$') { throw 'no link' }; $at = [uri]::UnescapeDataString($Matches[1]); $key = $Matches[2]; "::add-mask::$key"
+          if ($at -notlike 'https://*') { Get-Content "$env:FARAN_HOME\tunnel.log" -Tail 20; throw 'no tunnel worked here' }
+          $r = Invoke-WebRequest http://127.0.0.1:4600/api/university -Headers @{ Authorization = "Bearer $key"; Origin = 'http://127.0.0.1:4700' }
+          if ("$($r.Headers['Access-Control-Allow-Origin'])" -ne 'http://127.0.0.1:4700' -or $r.Content -notmatch '"students":2000') { throw 'X-RAY cannot read' }
+          Set-Content out.mjs "const m = await import('file:///' + process.argv[2].replaceAll('\\', '/')); for (let i = 0; ; i++) try { await m.reachable(process.argv[3]); console.log('answers from outside'); break } catch (e) { if (i > 11) { console.log(e.message); process.exit(1) } await new Promise(r => setTimeout(r, 5000)) }"
+          & "$env:FARAN_HOME\tools\node\node.exe" out.mjs "$env:FARAN_HOME\app\start.mjs" $at; if ($LASTEXITCODE) { throw 'not reachable from outside' }
+          Stop-Process -Id (Get-Content "$env:FARAN_HOME\campus.pid") -Force; Start-Sleep 12; $back = $false
+          for ($i = 0; $i -lt 20 -and -not $back; $i++) { Start-Sleep 3; try { $back = (Invoke-RestMethod http://127.0.0.1:4600/api/health -TimeoutSec 5).name -eq 'faran-campus' } catch { } }
+          if (-not $back) { Get-Content $out; throw 'did not come back after a kill' }; 'came back after a kill'
+          & $env:WHICH -NoProfile -ExecutionPolicy Bypass -File install.ps1 --stop; Start-Sleep 14
+          try { $null = Invoke-RestMethod http://127.0.0.1:4600/api/health -TimeoutSec 3; throw 'still running' } catch { if ("$_" -match 'still running') { throw } }; exit 0

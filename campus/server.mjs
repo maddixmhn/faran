@@ -25,7 +25,7 @@ export const ACTIONS = {
 };
 const SERVICES = { n8n: 'http://127.0.0.1:5678/healthz', moodle: 'http://127.0.0.1:8080/login/index.php' };
 
-export async function start({ dir = path.join(HERE, 'data'), port = Number(process.env.CAMPUS_PORT || 4600), host = '127.0.0.1', env = process.env, tick = 1000, run = execFile } = {}) {
+export async function start({ dir = path.join(HERE, 'data'), port = Number(process.env.CAMPUS_PORT || 4600), host = process.env.CAMPUS_HOST || '127.0.0.1', env = process.env, tick = 1000, run = execFile } = {}) {
   await mkdir(dir, { recursive: true });
   const keyFile = path.join(dir, 'keys.json'), stateFile = path.join(dir, 'state.json');
   let fresh = false;

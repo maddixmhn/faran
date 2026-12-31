@@ -3,6 +3,7 @@
 !dashboard.html
 !login.html
 !gate.js
+!back.js
 !library/
 !library/**
 !app.js
@@ -23,6 +24,12 @@ docs/SEMINAR-PRINT.html
 !room.css
 !campus/
 campus/**
+!campus/server.mjs
+!campus/engine.mjs
+!campus/scene.mjs
+!campus/console.mjs
+!campus/console.html
+!campus/console.css
 !campus/administration.mjs
 !campus/room.mjs
 !campus/sim.mjs

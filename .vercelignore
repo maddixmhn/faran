@@ -81,3 +81,8 @@ campus/*
 
 !desk/
 !desk/**
+
+!install.sh
+!install.ps1
+!faranlms.cmd
+!back.js
