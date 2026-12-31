@@ -45,7 +45,7 @@ async function addressesOf(host) {
   for (const url of ['https://1.1.1.1/dns-query', 'https://dns.google/resolve']) try { const j = await (await fetch(`${url}?name=${host}&type=A`, {headers: {accept: 'application/dns-json'}, signal: AbortSignal.timeout(5000)})).json(); const a = (j.Answer ?? []).filter(x => x.type === 1).map(x => x.data); if (a.length) return a } catch {}
   throw Error('the name is not known yet')
 }
-async function reachable(address, ms = 9000) {
+export async function reachable(address, ms = 9000) {
   const {hostname} = new URL(address), [ip] = await addressesOf(hostname)
   const body = await new Promise((ok, no) => { const q = https.get({host: ip, servername: hostname, path: '/api/health', headers: {host: hostname}, timeout: ms, agent: false}, r => { let b = ''; r.on('data', d => { b += d }).on('end', () => r.statusCode === 200 ? ok(b) : no(Error(`answered ${r.statusCode} ${b.replace(/<[^>]*>|\s+/g, ' ').slice(0, 80)}`))) }); q.on('timeout', () => q.destroy(Error('no answer in time'))).on('error', no) })
   if (JSON.parse(body).name !== 'faran-campus') throw Error('something else answers'); return true
@@ -156,14 +156,15 @@ async function main(args) {
   const local = got ? link(`http://127.0.0.1:${xport}`, here) : link(WEB, here); let address = null
   // The part after # never leaves the browser, and the monitor key can only read.
   const publish = () => { writeFileSync(at('xray-link.txt'), `${address ? link(WEB, address) : local}\n${local}\n`, {mode: 0o600}) }
-  if (!has('--local')) { say('3/4 Safe address'); const t = await tunnel(port); address = t?.value ?? null; say(address ? `Open to X-RAY through ${t.name}: ${address}` : 'No tunnel works on this network. X-RAY measures on this computer.') }
-  publish(); open(address ? link(WEB, address) : local); say(`4/4 X-RAY is connected. The links are in ${at('xray-link.txt')}`)
+  publish(); open(local); say(`3/4 X-RAY is connected on this computer. The links are in ${at('xray-link.txt')}`)
+  if (!has('--local')) { say('4/4 Safe address, for X-RAY on other computers'); const t = await tunnel(port); address = t?.value ?? null; say(address ? `Open to X-RAY through ${t.name}: ${address}` : 'No tunnel works on this network. X-RAY goes on measuring on this computer.') }
+  publish()
   if (process.env.FARAN_ONCE) return
   say('Watching. Leave this window open; Ctrl+C stops everything.'); for (const s of ['SIGINT', 'SIGTERM', ...(win ? ['SIGBREAK'] : ['SIGHUP'])]) process.on(s, () => { stopAll(); process.exit(0) })
   for (let bad = 0; ; await sleep(10000)) try {
     if (!await healthy(here)) { say('The university stopped, starting it again'); await campus.value.again(); say('The university is back') }
     if (got && await portFree(xport)) keep('xray', process.execPath, [fileURLToPath(import.meta.url), 'serve', at('xray'), String(xport)])
-    if (address) { bad = await reachable(address).catch(() => false) ? 0 : bad + 1; if (bad >= 3) { say('The address is gone, opening a new one'); bad = 0; const t = await tunnel(port); if (t) { address = t.value; publish(); open(link(WEB, address)) } } }
+    if (address) { bad = await reachable(address).catch(() => false) ? 0 : bad + 1; if (bad >= 3) { say('The address is gone, opening a new one'); bad = 0; const t = await tunnel(port); if (t) { address = t.value; publish(); say(`New address: ${address}`) } } }
   } catch (e) { say(String(e.message || e).slice(0, 200)); await sleep(15000) }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).then(() => { if (process.argv[2] !== 'serve') process.exit(0) }, e => { say(String(e.message || e)); process.exit(1) })
