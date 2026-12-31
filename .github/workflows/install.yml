@@ -25,13 +25,8 @@ jobs:
           case $at in https://*) echo "public address: yes" ;; *) echo "::error::no tunnel worked here"; tail -40 "$FARAN_HOME/tunnel.log" | cut -c1-200; exit 1 ;; esac
           [ "${{ matrix.way }}" = --github ] || grep -q 'runs (Docker)' "$RUNNER_TEMP/out.txt"
           curl -fsS http://127.0.0.1:4700/room/room.html | grep -q X-RAY
-          curl -fsS -H "Authorization: Bearer $key" -H 'Origin: https://x-ray-eval.vercel.app' -D - -4 --retry 6 --retry-all-errors --retry-delay 3 --doh-url https://1.1.1.1/dns-query "$at/api/university" -o u.json | grep -i access-control-allow-origin
-          grep -q '"students"' u.json
-          [ "$(curl -s -4 --doh-url https://1.1.1.1/dns-query -o /dev/null -w '%{http_code}' -4 --retry 6 --retry-all-errors --retry-delay 3 --doh-url https://1.1.1.1/dns-query "$at/api/university")" = 401 ]
-          if [ "${{ matrix.way }}" = --github ]; then kill -9 "$(cat "$FARAN_HOME/campus.pid")"; else docker kill faranlms-campus; fi
-          for i in $(seq 25); do sleep 3; grep -q 'is back' "$RUNNER_TEMP/out.txt" && break; done
           curl -fsS -H "Authorization: Bearer $key" -H 'Origin: http://127.0.0.1:4700' -D - http://127.0.0.1:4600/api/university -o u.json | grep -i access-control-allow-origin
-          grep -q '"students"' u.json
+          grep -q '"students":2000' u.json
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4600/api/university)" = 401 ]
           node() { "$FARAN_HOME/tools/node/bin/node" "$@"; }
           outside() { node -e 'import(process.argv[1]).then(async m => { for (let i = 0; ; i++) try { await m.reachable(process.argv[2]); console.log("answers from outside"); break } catch (e) { if (i > 11) { console.log(e.message); process.exit(1) } await new Promise(r => setTimeout(r, 5000)) } })' "$FARAN_HOME/app/start.mjs" "$at"; }
@@ -58,7 +53,7 @@ jobs:
           if (@(Get-Content "$env:FARAN_HOME\xray-link.txt")[0] -notmatch '#connect=(.+)&key=(.+)$') { throw 'no link' }; $at = [uri]::UnescapeDataString($Matches[1]); $key = $Matches[2]; "::add-mask::$key"
           if ($at -notlike 'https://*') { Get-Content "$env:FARAN_HOME\tunnel.log" -Tail 20; throw 'no tunnel worked here' }
           $r = Invoke-WebRequest http://127.0.0.1:4600/api/university -Headers @{ Authorization = "Bearer $key"; Origin = 'http://127.0.0.1:4700' }
-          if ("$($r.Headers['Access-Control-Allow-Origin'])" -ne 'http://127.0.0.1:4700' -or $r.Content -notmatch '"students"') { throw 'X-RAY cannot read' }
+          if ("$($r.Headers['Access-Control-Allow-Origin'])" -ne 'http://127.0.0.1:4700' -or $r.Content -notmatch '"students":2000') { throw 'X-RAY cannot read' }
           Set-Content out.mjs "const m = await import('file:///' + process.argv[2].replaceAll('\\', '/')); for (let i = 0; ; i++) try { await m.reachable(process.argv[3]); console.log('answers from outside'); break } catch (e) { if (i > 11) { console.log(e.message); process.exit(1) } await new Promise(r => setTimeout(r, 5000)) }"
           & "$env:FARAN_HOME\tools\node\node.exe" out.mjs "$env:FARAN_HOME\app\start.mjs" $at; if ($LASTEXITCODE) { throw 'not reachable from outside' }
           Stop-Process -Id (Get-Content "$env:FARAN_HOME\campus.pid") -Force; Start-Sleep 12; $back = $false

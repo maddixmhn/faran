@@ -4,7 +4,7 @@ import {mkdtempSync, writeFileSync, mkdirSync, readFileSync} from 'node:fs'
 import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
-import {firstOf, again, addressIn, ours, freePort, serveFolder} from '../start.mjs'
+import {firstOf, again, addressIn, ours, freePort, serveFolder, keepTerm} from '../start.mjs'
 
 test('the first way that works wins, and a failing one does not stop the rest', async () => {
   const tried = []
@@ -31,4 +31,12 @@ test('the local X-RAY serves its folder and nothing outside it', async () => {
 test('every page has a way back', async () => {
   const {execFileSync} = await import('node:child_process')
   for (const f of execFileSync('git', ['ls-files', '*.html'], {encoding: 'utf8'}).split('\n').filter(f => f && !/^(infra|integrations|desk\/xray)\/|^(login|index)\.html$/.test(f))) assert.match(readFileSync(f, 'utf8'), /<script src="\/back\.js">/, f)
+})
+test('a university that stands still gets a term, and one that runs is left alone', async () => {
+  const {start} = await import('../campus/server.mjs'), dir = mkdtempSync(path.join(os.tmpdir(), 'c-')), c = await start({dir, port: 0, env: {}})
+  try {
+    const url = c.url ?? `http://127.0.0.1:${c.port ?? c.server?.address().port}`
+    assert.equal(await keepTerm(url, c.keys), true); assert.equal(await keepTerm(url, c.keys), false)
+    const v = await (await fetch(`${url}/api/university`, {headers: {authorization: `Bearer ${c.keys.monitor}`}})).json(); assert.equal(v.students, 2000); assert.equal(v.speed, 240)
+  } finally { await c.close() }
 })

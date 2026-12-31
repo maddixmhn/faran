@@ -70,7 +70,7 @@ function open(url) { if (process.env.FARAN_ONCE) return; const [cmd, args] = win
 async function campusFromGithub(port, origins) {
   end('campus'); keep('campus', process.execPath, ['campus/server.mjs'], {CAMPUS_PORT: String(port), CAMPUS_ORIGINS: origins})
   if (!await until(() => healthy(`http://127.0.0.1:${port}`), 40)) throw Error(logOf('campus').trim().split('\n').slice(-3).join(' ') || 'no answer')
-  return {key: () => JSON.parse(readFileSync(path.join(APP, 'campus', 'data', 'keys.json'), 'utf8')).monitor, again: () => campusFromGithub(port, origins)}
+  return {key: () => JSON.parse(readFileSync(path.join(APP, 'campus', 'data', 'keys.json'), 'utf8')), again: () => campusFromGithub(port, origins)}
 }
 async function dockerReady(preset) {
   const up = () => tool('docker', ['version', '--format', '{{.Server.Version}}']).ok
@@ -100,7 +100,14 @@ async function campusFromDocker(port, origins, preset) {
   const run = image => { tool('docker', ['rm', '-f', NAME]); const r = tool('docker', ['run', '-d', '--name', NAME, '--restart', 'unless-stopped', '-p', `127.0.0.1:${port}:4600`, '-e', `CAMPUS_ORIGINS=${origins}`, '-e', 'CAMPUS_HOST=0.0.0.0', '-v', 'faranlms-data:/app/campus/data', image], {timeout: 120000}); if (!r.ok) throw Error(r.err); writeFileSync(at('docker.txt'), image) }
   const image = await findImage(preset); run(image)
   if (!await until(() => healthy(`http://127.0.0.1:${port}`), 60)) { const why = tool('docker', ['logs', '--tail', '3', NAME]); tool('docker', ['rm', '-f', NAME]); rmSync(at('docker.txt'), {force: true}); throw Error(`the image ${image} does not start the university. ${why.out} ${why.err}`) }
-  return {key: () => JSON.parse(tool('docker', ['exec', NAME, 'cat', '/app/campus/data/keys.json']).out).monitor, again: async () => { if (!tool('docker', ['start', NAME]).ok) run(image); if (!await until(() => healthy(`http://127.0.0.1:${port}`), 60)) throw Error('no answer') }}
+  return {key: () => JSON.parse(tool('docker', ['exec', NAME, 'cat', '/app/campus/data/keys.json']).out), again: async () => { if (!tool('docker', ['start', NAME]).ok) run(image); if (!await until(() => healthy(`http://127.0.0.1:${port}`), 60)) throw Error('no answer') }}
+}
+
+/** The university stands still until its administrator starts a term. This does it, and starts the next one when a term is over. */
+export async function keepTerm(here, keys) {
+  const call = async (key, body) => { const r = await fetch(`${here}/api/university`, {method: body ? 'POST' : 'GET', headers: {authorization: `Bearer ${key}`, 'content-type': 'application/json'}, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000)}); if (!r.ok) throw Error(`the university answered ${r.status}`); return r.json() }
+  const now = await call(keys.monitor); if (!now.off && !now.over) return false
+  await call(keys.admin, {do: 'start', students: 2000, pressure: 2, seed: Math.floor(Math.random() * 1e6)}); await call(keys.admin, {do: 'speed', value: 240}); return true
 }
 
 // --- X-RAY on this computer --------------------------------------------------------------------------------------------
@@ -150,7 +157,8 @@ async function main(args) {
   const campus = await firstOf(route === 1 ? [docker, github] : [github, ...(tool('docker', ['--version']).ok ? [docker] : [])]); if (!campus) throw Error(`The university did not start. Send this file: ${at('install.log')}`)
   say(`The university runs (${campus.name}): ${here}`)
   say('2/4 X-RAY'); const got = await again('X-RAY', getXray).catch(() => existsSync(at('xray', 'room', 'room.html')))
-  if (got) keep('xray', process.execPath, [fileURLToPath(import.meta.url), 'serve', at('xray'), String(xport)]); const key = campus.value.key()
+  if (got) keep('xray', process.execPath, [fileURLToPath(import.meta.url), 'serve', at('xray'), String(xport)]); const keys = campus.value.key(), key = keys.monitor
+  await again('Term', () => keepTerm(here, keys)); say('A term with 2000 invented students is running')
   if (got) await until(async () => { try { return (await fetch(`http://127.0.0.1:${xport}/room/room.html`)).ok } catch { return false } }, 20, 300)
   const link = (base, address) => `${base}/room/room.html#connect=${encodeURIComponent(address)}&key=${encodeURIComponent(key)}`
   const local = got ? link(`http://127.0.0.1:${xport}`, here) : link(WEB, here); let address = null
@@ -163,6 +171,7 @@ async function main(args) {
   say('Watching. Leave this window open; Ctrl+C stops everything.'); for (const s of ['SIGINT', 'SIGTERM', ...(win ? ['SIGBREAK'] : ['SIGHUP'])]) process.on(s, () => { stopAll(); process.exit(0) })
   for (let bad = 0; ; await sleep(10000)) try {
     if (!await healthy(here)) { say('The university stopped, starting it again'); await campus.value.again(); say('The university is back') }
+    if (await keepTerm(here, keys)) say('A new term has started')
     if (got && await portFree(xport)) keep('xray', process.execPath, [fileURLToPath(import.meta.url), 'serve', at('xray'), String(xport)])
     if (address) { bad = await reachable(address).catch(() => false) ? 0 : bad + 1; if (bad >= 3) { say('The address is gone, opening a new one'); bad = 0; const t = await tunnel(port); if (t) { address = t.value; publish(); say(`New address: ${address}`) } } }
   } catch (e) { say(String(e.message || e).slice(0, 200)); await sleep(15000) }
