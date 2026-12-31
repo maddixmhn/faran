@@ -8,6 +8,8 @@ import {readFile} from 'node:fs/promises'
 import {pipeline} from 'node:stream/promises'
 import {fileURLToPath, pathToFileURL} from 'node:url'
 import net from 'node:net'
+import https from 'node:https'
+import {Resolver} from 'node:dns/promises'
 import os from 'node:os'
 import path from 'node:path'
 
@@ -36,13 +38,25 @@ async function ask(question, answers, preset) {
 async function askText(question) { if (!process.stdin.isTTY) return ''; const io = createInterface({input: process.stdin, output: process.stdout}); const said = (await io.question(question)).trim().replace(/^["']|["']$/g, ''); io.close(); return said }
 async function download(url, to) { const r = await fetch(url, {signal: AbortSignal.timeout(300000)}); if (!r.ok) throw Error(`${new URL(url).host} answered ${r.status}`); await pipeline(r.body, createWriteStream(to)) }
 const healthy = async (url, ms = 6000) => { try { return (await (await fetch(`${url}/api/health`, {signal: AbortSignal.timeout(ms)})).json()).name === 'faran-campus' } catch { return false } }
+/** Asks the public address without the computer's own name server: that one would remember "does not exist" for half an hour. */
+async function addressesOf(host) {
+  const ask = new Resolver({timeout: 4000, tries: 1}); ask.setServers(['1.1.1.1', '8.8.8.8'])
+  try { return await ask.resolve4(host) } catch {}
+  for (const url of ['https://1.1.1.1/dns-query', 'https://dns.google/resolve']) try { const j = await (await fetch(`${url}?name=${host}&type=A`, {headers: {accept: 'application/dns-json'}, signal: AbortSignal.timeout(5000)})).json(); const a = (j.Answer ?? []).filter(x => x.type === 1).map(x => x.data); if (a.length) return a } catch {}
+  throw Error('the name is not known yet')
+}
+async function reachable(address, ms = 9000) {
+  const {hostname} = new URL(address), [ip] = await addressesOf(hostname)
+  const body = await new Promise((ok, no) => { const q = https.get({host: ip, servername: hostname, path: '/api/health', headers: {host: hostname}, timeout: ms, agent: false}, r => { let b = ''; r.on('data', d => { b += d }).on('end', () => r.statusCode === 200 ? ok(b) : no(Error(`answered ${r.statusCode} ${b.replace(/<[^>]*>|\s+/g, ' ').slice(0, 80)}`))) }); q.on('timeout', () => q.destroy(Error('no answer in time'))).on('error', no) })
+  if (JSON.parse(body).name !== 'faran-campus') throw Error('something else answers'); return true
+}
 async function until(test, seconds, step = 1000) { for (const end = Date.now() + seconds * 1000; Date.now() < end;) { const v = await test(); if (v) return v; await sleep(step) } return null }
 export const portFree = port => new Promise(ok => { const s = net.createServer().once('error', () => ok(false)).once('listening', () => s.close(() => ok(true))).listen(port, '127.0.0.1') })
 export async function freePort(from) { for (let p = from; p < from + 50; p++) if (await portFree(p)) return p; throw Error('no free port') }
 
 function keep(name, cmd, args, env = {}) {
-  const log = openSync(at(`${name}.log`), 'w'), p = spawn(cmd, args, {cwd: APP, detached: true, windowsHide: true, stdio: ['ignore', log, log], env: {...process.env, ...env}})
-  p.on('error', e => say(`${name}: ${e.message}`)); if (p.pid) writeFileSync(at(`${name}.pid`), String(p.pid)); p.unref()
+  const log = openSync(at(`${name}.log`), 'w'), p = spawn(cmd, args, {cwd: APP, detached: true, windowsHide: true, stdio: [name === 'tunnel' && cmd.includes('ssh') ? 'pipe' : 'ignore', log, log], env: {...process.env, ...env}})
+  p.on('error', e => say(`${name}: ${e.message}`)); if (p.pid) writeFileSync(at(`${name}.pid`), String(p.pid)); p.unref(); p.stdin?.unref?.()
 }
 const logOf = name => { try { return readFileSync(at(`${name}.log`), 'utf8') } catch { return '' } }
 function end(name) {
@@ -111,8 +125,7 @@ async function getXray() {
 export const addressIn = text => text.match(/https:\/\/(?!api\.)[a-z0-9-]+\.(?:trycloudflare\.com|lhr\.life|localhost\.run)/g)?.find(a => !a.includes('admin.')) ?? null
 async function reach(seconds, ready) {
   const address = await until(() => ready(logOf('tunnel')) && addressIn(logOf('tunnel')), seconds); if (!address) throw Error(logOf('tunnel').trim().split('\n').slice(-2).join(' ').slice(0, 300) || 'no address was given')
-  // Asking for the name too early makes the resolver remember that it does not exist.
-  await sleep(5000); if (!await until(() => healthy(address, 8000), 60, 3000)) throw Error(`${address} does not answer`); return address
+  let why = ''; if (!await until(() => reachable(address).catch(e => { why = e.message; return false }), 75, 3000)) throw Error(`${address}: ${why}`); return address
 }
 async function cloudflared() {
   if (tool('cloudflared', ['--version']).ok) return 'cloudflared'
@@ -123,7 +136,7 @@ async function cloudflared() {
 }
 const tunnel = port => firstOf([
   ['Cloudflare', async () => { const exe = await cloudflared(); return again('Cloudflare', async n => { end('tunnel'); keep('tunnel', exe, ['tunnel', '--no-autoupdate', ...(n > 1 ? ['--protocol', 'http2'] : []), '--url', `http://127.0.0.1:${port}`]); return reach(45, log => /Registered tunnel connection/.test(log)) }, 2) }],
-  ['localhost.run', async () => { end('tunnel'); keep('tunnel', 'ssh', ['-T', '-o', 'StrictHostKeyChecking=accept-new', '-o', `UserKnownHostsFile=${at('known_hosts')}`, '-o', 'ServerAliveInterval=30', '-o', 'ExitOnForwardFailure=yes', '-R', `80:127.0.0.1:${port}`, 'nokey@localhost.run']); return reach(40, () => true) }]
+  ['localhost.run', async () => { const own = 'C:\\Windows\\System32\\OpenSSH\\ssh.exe', ssh = win && existsSync(own) ? own : 'ssh'; end('tunnel'); keep('tunnel', ssh, ['-T', '-o', 'StrictHostKeyChecking=accept-new', '-o', `UserKnownHostsFile=${at('known_hosts')}`, '-o', 'ServerAliveInterval=30', '-o', 'ExitOnForwardFailure=yes', '-R', `80:127.0.0.1:${port}`, 'nokey@localhost.run']); return reach(40, () => true) }]
 ])
 
 async function main(args) {
@@ -150,7 +163,7 @@ async function main(args) {
   for (let bad = 0; ; await sleep(10000)) try {
     if (!await healthy(here)) { say('The university stopped, starting it again'); await campus.value.again(); say('The university is back') }
     if (got && await portFree(xport)) keep('xray', process.execPath, [fileURLToPath(import.meta.url), 'serve', at('xray'), String(xport)])
-    if (address) { bad = await healthy(address, 9000) ? 0 : bad + 1; if (bad >= 3) { say('The address is gone, opening a new one'); bad = 0; const t = await tunnel(port); if (t) { address = t.value; publish(); open(link(WEB, address)) } } }
+    if (address) { bad = await reachable(address).catch(() => false) ? 0 : bad + 1; if (bad >= 3) { say('The address is gone, opening a new one'); bad = 0; const t = await tunnel(port); if (t) { address = t.value; publish(); open(link(WEB, address)) } } }
   } catch (e) { say(String(e.message || e).slice(0, 200)); await sleep(15000) }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).then(() => { if (process.argv[2] !== 'serve') process.exit(0) }, e => { say(String(e.message || e)); process.exit(1) })

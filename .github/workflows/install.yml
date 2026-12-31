@@ -22,15 +22,15 @@ jobs:
           for i in $(seq 100); do [ -f "$FARAN_HOME/xray-link.txt" ] && grep -q Watching "$RUNNER_TEMP/out.txt" && break; sleep 3; done
           cat "$RUNNER_TEMP/out.txt"
           link=$(head -1 "$FARAN_HOME/xray-link.txt"); key=${link##*key=}; echo "::add-mask::$key"; at=${link#*connect=}; at=${at%%&*}; at=${at//%3A/:}; at=${at//%2F//}
-          case $at in https://*) echo "public address: yes" ;; *) echo "::error::no tunnel worked here"; tail -20 "$FARAN_HOME/tunnel.log"; exit 1 ;; esac
+          case $at in https://*) echo "public address: yes" ;; *) echo "::error::no tunnel worked here"; tail -40 "$FARAN_HOME/tunnel.log" | cut -c1-200; exit 1 ;; esac
           [ "${{ matrix.way }}" = --github ] || grep -q 'runs (Docker)' "$RUNNER_TEMP/out.txt"
           curl -fsS http://127.0.0.1:4700/room/room.html | grep -q X-RAY
-          curl -fsS -H "Authorization: Bearer $key" -H 'Origin: https://x-ray-eval.vercel.app' -D - "$at/api/university" -o u.json | grep -i access-control-allow-origin
+          curl -fsS -H "Authorization: Bearer $key" -H 'Origin: https://x-ray-eval.vercel.app' -D - --doh-url https://1.1.1.1/dns-query "$at/api/university" -o u.json | grep -i access-control-allow-origin
           grep -q '"students"' u.json
-          [ "$(curl -s -o /dev/null -w '%{http_code}' "$at/api/university")" = 401 ]
+          [ "$(curl -s -o /dev/null -w '%{http_code}' --doh-url https://1.1.1.1/dns-query "$at/api/university")" = 401 ]
           if [ "${{ matrix.way }}" = --github ]; then kill -9 "$(cat "$FARAN_HOME/campus.pid")"; else docker kill faranlms-campus; fi
-          for i in $(seq 25); do sleep 3; grep -q 'is back' "$RUNNER_TEMP/out.txt" && curl -fs "$at/api/health" && break; done
-          curl -fsS "$at/api/health" | grep faran-campus; echo; echo "came back after a kill"
+          for i in $(seq 25); do sleep 3; grep -q 'is back' "$RUNNER_TEMP/out.txt" && curl -fs --doh-url https://1.1.1.1/dns-query "$at/api/health" && break; done
+          curl -fsS --doh-url https://1.1.1.1/dns-query "$at/api/health" | grep faran-campus; echo; echo "came back after a kill"
           bash install.sh --stop; sleep 2; ! curl -fs -m 3 http://127.0.0.1:4600/api/health
   windows:
     strategy: { fail-fast: false, matrix: { shell: [powershell, pwsh] } }
@@ -49,7 +49,7 @@ jobs:
           Get-Content $out, "$out.err"
           if (@(Get-Content "$env:FARAN_HOME\xray-link.txt")[0] -notmatch '#connect=(.+)&key=(.+)$') { throw 'no link' }; $at = [uri]::UnescapeDataString($Matches[1]); $key = $Matches[2]; "::add-mask::$key"
           if ($at -notlike 'https://*') { Get-Content "$env:FARAN_HOME\tunnel.log" -Tail 20; throw 'no tunnel worked here' }
-          $r = Invoke-WebRequest "$at/api/university" -Headers @{ Authorization = "Bearer $key"; Origin = 'https://x-ray-eval.vercel.app' }
+          $r = Invoke-WebRequest --doh-url https://1.1.1.1/dns-query "$at/api/university" -Headers @{ Authorization = "Bearer $key"; Origin = 'https://x-ray-eval.vercel.app' }
           if ("$($r.Headers['Access-Control-Allow-Origin'])" -ne 'https://x-ray-eval.vercel.app' -or $r.Content -notmatch '"students"') { throw 'X-RAY cannot read' }
           Stop-Process -Id (Get-Content "$env:FARAN_HOME\campus.pid") -Force; Start-Sleep 12; $back = $false
           for ($i = 0; $i -lt 20 -and -not $back; $i++) { Start-Sleep 3; try { $back = (Invoke-RestMethod "$at/api/health" -TimeoutSec 5).name -eq 'faran-campus' } catch { } }

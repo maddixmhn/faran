@@ -43,6 +43,7 @@ export function labPage(source,name){
       .replace(/<header class="mast">[\s\S]*?<\/header>/,
         '<header class="mast"><a class="brand" href="../../index.html">X-RAY</a><nav><a href="../../lab.html">آزمایشگاه داده</a><a href="../../capacity.html">مدل صف</a></nav></header>')
       .replace('<head>','<head><base href="./xray/lab/">')
+      .replace(/(?:<script src="\/back\.js"><\/script>)?<\/head>/,'<script src="/back.js"></script></head>')
       .replace('#19142a','#000000')
       .replace('href="../icon.svg"','href="../../../icon.svg"') // the page's base is xray/lab/
       .replace('  <script type="module"', `  <link rel="stylesheet" href="../../lab-view.css">
