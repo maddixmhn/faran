@@ -43,7 +43,7 @@ try:
         call(session + '/goog/cdp/execute', {'cmd': 'Emulation.setDeviceMetricsOverride',
              'params': {'width': width, 'height': 850, 'deviceScaleFactor': 1, 'mobile': False}})
         call(session + '/url', {'url': host + '/login.html'})
-        js("localStorage.clear()")
+        js("localStorage.clear(); sessionStorage.clear()")
         call(session + '/url', {'url': host})
         wait_for("location.pathname === '/login.html' && document.readyState === 'complete'")
         js("document.querySelector('[name=username]').value = document.querySelector('[name=password]').value = 'admin'; document.querySelector('form').requestSubmit()")
