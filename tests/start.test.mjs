@@ -40,3 +40,10 @@ test('a university that stands still gets a term, and one that runs is left alon
     const v = await (await fetch(`${url}/api/university`, {headers: {authorization: `Bearer ${c.keys.monitor}`}})).json(); assert.equal(v.students, 2000); assert.equal(v.speed, 240)
   } finally { await c.close() }
 })
+test('stop ends the watcher first, so nothing comes back', {timeout: 90000}, async () => {
+  const {spawn} = await import('node:child_process'), dir = mkdtempSync(path.join(os.tmpdir(), 's-')), env = {...process.env, FARAN_HOME: dir}
+  mkdirSync(path.join(dir, 'xray', 'room'), {recursive: true}); writeFileSync(path.join(dir, 'xray', 'room', 'room.html'), 'x')
+  writeFileSync(path.join(dir, 'guard.pid'), '0'); const sleeper = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)']); writeFileSync(path.join(dir, 'guard.pid'), String(sleeper.pid))
+  const gone = new Promise(r => sleeper.on('exit', r)); const stop = spawn(process.execPath, ['start.mjs', '--stop'], {env}); await new Promise(r => stop.on('exit', r)); await gone
+  const {existsSync} = await import('node:fs'); assert.equal(existsSync(path.join(dir, 'guard.pid')), false)
+})

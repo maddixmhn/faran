@@ -28,13 +28,17 @@ jobs:
           curl -fsS -H "Authorization: Bearer $key" -H 'Origin: http://127.0.0.1:4700' -D - http://127.0.0.1:4600/api/university -o u.json | grep -i access-control-allow-origin
           grep -q '"students":2000' u.json
           [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4600/api/university)" = 401 ]
-          node() { "$FARAN_HOME/tools/node/bin/node" "$@"; }
-          outside() { node -e 'import(process.argv[1]).then(async m => { for (let i = 0; ; i++) try { await m.reachable(process.argv[2]); console.log("answers from outside"); break } catch (e) { if (i > 11) { console.log(e.message); process.exit(1) } await new Promise(r => setTimeout(r, 5000)) } })' "$FARAN_HOME/app/start.mjs" "$at"; }
+          PATH="$PATH:$FARAN_HOME/tools/node/bin:$(dirname "$(command -v node || echo /x/x)")"
+          cat > out.mjs <<'JS'
+          const m = await import(process.argv[2])
+          for (let i = 0; ; i++) try { await m.reachable(process.argv[3]); console.log('answers from outside'); break } catch (e) { if (i > 11) { console.log(e.message); process.exit(1) } await new Promise(r => setTimeout(r, 5000)) }
+          JS
+          outside() { node out.mjs "$FARAN_HOME/app/start.mjs" "$at"; }
           outside
           if [ "${{ matrix.way }}" = --github ]; then kill -9 "$(cat "$FARAN_HOME/campus.pid")"; else docker kill faranlms-campus; fi
           for i in $(seq 25); do sleep 3; grep -q 'is back' "$RUNNER_TEMP/out.txt" && break; done
           curl -fsS http://127.0.0.1:4600/api/health | grep faran-campus; outside; echo "came back after a kill"
-          bash install.sh --stop; sleep 2; ! curl -fs -m 3 http://127.0.0.1:4600/api/health
+          bash install.sh --stop; sleep 14; ! curl -fs -m 3 http://127.0.0.1:4600/api/health
   windows:
     strategy: { fail-fast: false, matrix: { shell: [powershell, pwsh] } }
     runs-on: windows-latest
@@ -59,5 +63,5 @@ jobs:
           Stop-Process -Id (Get-Content "$env:FARAN_HOME\campus.pid") -Force; Start-Sleep 12; $back = $false
           for ($i = 0; $i -lt 20 -and -not $back; $i++) { Start-Sleep 3; try { $back = (Invoke-RestMethod http://127.0.0.1:4600/api/health -TimeoutSec 5).name -eq 'faran-campus' } catch { } }
           if (-not $back) { Get-Content $out; throw 'did not come back after a kill' }; 'came back after a kill'
-          & $env:WHICH -NoProfile -ExecutionPolicy Bypass -File install.ps1 --stop; Start-Sleep 2
+          & $env:WHICH -NoProfile -ExecutionPolicy Bypass -File install.ps1 --stop; Start-Sleep 14
           try { $null = Invoke-RestMethod http://127.0.0.1:4600/api/health -TimeoutSec 3; throw 'still running' } catch { if ("$_" -match 'still running') { throw } }; exit 0

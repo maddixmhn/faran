@@ -59,11 +59,13 @@ function keep(name, cmd, args, env = {}) {
   p.on('error', e => say(`${name}: ${e.message}`)); if (p.pid) writeFileSync(at(`${name}.pid`), String(p.pid)); p.unref(); p.stdin?.unref?.()
 }
 const logOf = name => { try { return readFileSync(at(`${name}.log`), 'utf8') } catch { return '' } }
+const pidOf = name => { try { return Number(readFileSync(at(`${name}.pid`), 'utf8')) } catch { return 0 } }
 function end(name) {
   try { process.kill(Number(readFileSync(at(`${name}.pid`), 'utf8'))) } catch {}
   rmSync(at(`${name}.pid`), {force: true})
 }
-function stopAll() { for (const n of ['tunnel', 'xray', 'campus']) end(n); if (existsSync(at('docker.txt'))) { tool('docker', ['rm', '-f', NAME]); rmSync(at('docker.txt'), {force: true}) } }
+// The watcher goes first, otherwise it brings back what is being stopped.
+function stopAll() { if (pidOf('guard') !== process.pid) end('guard'); for (const n of ['tunnel', 'xray', 'campus']) end(n); if (existsSync(at('docker.txt'))) { tool('docker', ['rm', '-f', NAME]); rmSync(at('docker.txt'), {force: true}) } }
 function open(url) { if (process.env.FARAN_ONCE) return; const [cmd, args] = win ? ['rundll32', ['url.dll,FileProtocolHandler', url]] : mac ? ['open', [url]] : ['xdg-open', [url]]; spawn(cmd, args, {stdio: 'ignore', detached: true}).on('error', () => {}).unref() }
 
 // --- the university -------------------------------------------------------------------------------------------------
@@ -168,7 +170,7 @@ async function main(args) {
   if (!has('--local')) { say('4/4 Safe address, for X-RAY on other computers'); const t = await tunnel(port); address = t?.value ?? null; say(address ? `Open to X-RAY through ${t.name}: ${address}` : 'No tunnel works on this network. X-RAY goes on measuring on this computer.') }
   publish()
   if (process.env.FARAN_ONCE) return
-  say('Watching. Leave this window open; Ctrl+C stops everything.'); for (const s of ['SIGINT', 'SIGTERM', ...(win ? ['SIGBREAK'] : ['SIGHUP'])]) process.on(s, () => { stopAll(); process.exit(0) })
+  writeFileSync(at('guard.pid'), String(process.pid)); say('Watching. Leave this window open; Ctrl+C stops everything.'); for (const s of ['SIGINT', 'SIGTERM', ...(win ? ['SIGBREAK'] : ['SIGHUP'])]) process.on(s, () => { stopAll(); rmSync(at('guard.pid'), {force: true}); process.exit(0) })
   for (let bad = 0; ; await sleep(10000)) try {
     if (!await healthy(here)) { say('The university stopped, starting it again'); await campus.value.again(); say('The university is back') }
     if (await keepTerm(here, keys)) say('A new term has started')
