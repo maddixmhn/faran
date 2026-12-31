@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync, writeFileSync, mkdirSync, readFileSync} from 'node:fs'
+import {mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync} from 'node:fs'
 import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
@@ -28,9 +28,9 @@ test('the local X-RAY serves its folder and nothing outside it', async () => {
   const s = await serveFolder(web, 0), at = `http://127.0.0.1:${s.address().port}`, code = async u => (await fetch(at + u)).status
   assert.deepEqual([await code('/room/'), await code('/..%2fsecret'), await code('/.env'), await code('/%E0%A4%A')], [200, 404, 404, 400]); s.close(); s.closeAllConnections()
 })
-test('every page has a way back', async () => {
+test('every page stands in the frame with the sidebar', async () => {
   const {execFileSync} = await import('node:child_process')
-  for (const f of execFileSync('git', ['ls-files', '*.html'], {encoding: 'utf8'}).split('\n').filter(f => f && !/^(infra|integrations|desk\/xray)\/|^(login|index)\.html$/.test(f))) assert.match(readFileSync(f, 'utf8'), /<script src="\/back\.js">/, f)
+  for (const f of execFileSync('git', ['ls-files', '-co', '--exclude-standard', '*.html'], {encoding: 'utf8'}).split('\n').filter(f => f && existsSync(f) && !/^(infra|integrations|android|apple)\/|^login\.html/.test(f))) assert.match(readFileSync(f, 'utf8'), /src="\/gate\.js".*src="\/shell\/menu\.js".*src="\/shell\/shell\.js"/s, f)
 })
 test('a university that stands still gets a term, and one that runs is left alone', async () => {
   const {start} = await import('../campus/server.mjs'), dir = mkdtempSync(path.join(os.tmpdir(), 'c-')), c = await start({dir, port: 0, env: {}})
@@ -45,5 +45,5 @@ test('stop ends the watcher first, so nothing comes back', {timeout: 90000}, asy
   mkdirSync(path.join(dir, 'xray', 'room'), {recursive: true}); writeFileSync(path.join(dir, 'xray', 'room', 'room.html'), 'x')
   writeFileSync(path.join(dir, 'guard.pid'), '0'); const sleeper = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)']); writeFileSync(path.join(dir, 'guard.pid'), String(sleeper.pid))
   const gone = new Promise(r => sleeper.on('exit', r)); const stop = spawn(process.execPath, ['start.mjs', '--stop'], {env}); await new Promise(r => stop.on('exit', r)); await gone
-  const {existsSync} = await import('node:fs'); assert.equal(existsSync(path.join(dir, 'guard.pid')), false)
+  assert.equal(existsSync(path.join(dir, 'guard.pid')), false)
 })

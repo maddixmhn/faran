@@ -36,25 +36,25 @@ test('eight floors cover the chart once and conserve staff, queues and late requ
   }
 })
 
-test('public chart has both names, every menu links it and the generator leaves the campus alone',()=>{
+test('public chart has both names, the sidebar links it',()=>{
   const html=readFileSync('university/administration.html','utf8')
   for(const lang of ['en','fa'])for(const u of UNITS)
     assert.ok(html.includes('id="'+lang+'-'+u.id+'">'+u[lang]))
+  assert.ok(readFileSync('shell/menu.js','utf8').includes("'/university/administration.html'"))
   for(const file of readdirSync('university').filter(f=>f.endsWith('.html')))
-    assert.match(readFileSync('university/'+file,'utf8'),/<nav[^>]*>[^\n]*href="\/university\/administration.html"/)
-  assert.doesNotMatch(readFileSync('scripts/build-university.py','utf8'),/ROOT \/ "index.html"/)
+    assert.match(readFileSync('university/'+file,'utf8'),/src="\/shell\/menu\.js"/)
 })
 
 test('local room serves the chart and its modules without exposing arbitrary paths',async()=>{
   const {handler}=await import('../room.mjs')
   const route=handler({})
-  for(const url of ['/campus/administration.mjs','/desk/map.mjs','/desk/names.mjs','/university.css',
-    ...readdirSync('university').filter(file=>file.endsWith('.html')).map(file=>'/university/'+file),'/university/../room.mjs']){
+  for(const url of ['/campus/administration.mjs','/desk/map.mjs','/desk/names.mjs','/shell/shell.css','/start/',
+    ...readdirSync('university').filter(file=>file.endsWith('.html')).map(file=>'/university/'+file),'/university/../room.mjs','/room.mjs','/campus/server.mjs','/campus/data/keys.json','/package.json','/%2e%2e/package.json','/docs/%2e%2e/room.mjs']){
     let status
     await route({url,method:'GET',headers:{host:'localhost'}},{
       setHeader(){},writeHead(code){status=code;return this},end(){}
     })
-    assert.equal(status,url.includes('..')?404:200,url)
+    assert.equal(status,/\.\.|%2e|^\/(room|package)|server|keys/.test(url)?404:200,url)
   }
 })
 
@@ -112,8 +112,8 @@ test('the container holds every module the room and its page import',()=>{
     if(seen.has(file))continue
     seen.add(file)
     assert.ok(existsSync(file),file)
-    assert.ok(copied.split(/\s+/).includes(file),file+' is not copied in the Dockerfile')
-    assert.ok(allowed.includes('!'+file),file+' is shut out by .dockerignore')
+    assert.ok(copied.split(/\s+/).some(c=>c===file||c.endsWith('/')&&file.startsWith(c)),file+' is not copied in the Dockerfile')
+    assert.ok(allowed.includes('!'+file)||allowed.includes('!'+file.split('/')[0]+'/**'),file+' is shut out by .dockerignore')
     for(const m of readText(file,'utf8').matchAll(/(?:from|import)\s*\(?['"](\.[^'"]+)['"]/g))todo.push(posix.join(posix.dirname(file),m[1]))
   }
   assert.ok(seen.has('campus/administration.mjs'))

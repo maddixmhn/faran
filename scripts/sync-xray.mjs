@@ -22,7 +22,7 @@ export function verify(){
   }
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
-  for(const path of git('ls-tree','-r','--name-only',pin,'--','LICENSE','lab','core.mjs','room/evaluate.mjs','run.mjs').toString().trim().split('\n')){
+  for(const path of git('ls-tree','-r','--name-only',pin,'--','LICENSE','core.mjs','room/evaluate.mjs','run.mjs').toString().trim().split('\n')){
     mkdirSync(dirname(dir+path),{recursive:true})
     writeFileSync(dir+path,git('show',pin+':'+path))
   }
@@ -31,22 +31,5 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
 
 // Keep upstream bytes intact. The linked copies use the desk's name and routes.
 if(process.argv[1]===fileURLToPath(import.meta.url)){
-  for(const name of ['index','capacity']){
-    const source=readFileSync(dir+'lab/'+name+'.html','utf8')
-    const html=labPage(source,name)
-    writeFileSync(root+'desk/'+(name==='index'?'lab':name)+'.html',html)
-  }
 }
 
-export function labPage(source,name){
-  return source.replace(/<title>.*?<\/title>/,'<title>X-RAY · '+(name==='index'?'آزمایشگاه داده':'مدل صف')+'</title>')
-      .replace(/<header class="mast">[\s\S]*?<\/header>/,
-        '<header class="mast"><a class="brand" href="../../index.html">X-RAY</a><nav><a href="../../lab.html">آزمایشگاه داده</a><a href="../../capacity.html">مدل صف</a></nav></header>')
-      .replace('<head>','<head><base href="./xray/lab/">')
-      .replace(/(?:<script src="\/back\.js"><\/script>)?<\/head>/,'<script src="/back.js"></script></head>')
-      .replace('#19142a','#000000')
-      .replace('href="../icon.svg"','href="../../../icon.svg"') // the page's base is xray/lab/
-      .replace('  <script type="module"', `  <link rel="stylesheet" href="../../lab-view.css">
-  <script type="module" src="../../lab-view.mjs"></script>
-  <script type="module"`)
-}

@@ -62,16 +62,13 @@ test('desk navigation, bilingual search, request evidence, case import, marks, c
   campus.planted=()=>{reads++;return answers}
   const writes=[]
   globalThis.localStorage=globalThis.sessionStorage={setItem:(k,v)=>writes.push([k,v])}
-  mount(campus)
-  const {nav,article,aside,'#search':search,'#lang':lang}=elements
+  const desk=mount(campus)
+  const {article,'#picture aside':aside,'#search':search}=elements
   const click=(parent,label)=>parent.children.find(c=>c.textContent===label).onclick()
   click(aside,'Pause')
   click(aside,'Resume')
-  assert.equal(nav.children.filter(c=>!c.hidden).length,4)
-  click(nav,'Activity ⌄')
-  assert.equal(nav.children.find(c=>c.textContent==='Late').hidden,false)
   click(aside,'Advance one day')
-  click(nav,'Late')
+  desk.open('late')
   assert.ok(article.children.length)
   const id=article.children[0].textContent.split(' · ')[0]
   article.children[0].onclick()
@@ -93,18 +90,18 @@ test('desk navigation, bilingual search, request evidence, case import, marks, c
   assert.deepEqual(minutes(),minutes().sort((a,b)=>b-a))
   click(controls,'Minutes ↓')
   assert.deepEqual(minutes(),minutes().sort((a,b)=>a-b))
-  lang.onclick()
+  desk.language(true)
   assert.match(elements['#demo'].text,/[۰-۹]/)
   assert.equal(document.documentElement.dir,'rtl')
-  click(nav,'گروه‌ها')
+  desk.open('groups')
   assert.match(article.text,/مهندسی/)
   search.value='student-0001';search.oninput()
   assert.match(article.text,/student-0001/)
-  lang.onclick()
+  desk.language(false)
   for(const label of ['Units','Courses','Students','Events','Agents','Tools','Requests']){
-    click(nav,label);assert.ok(article.children.length)
+    desk.open(label.toLowerCase());assert.ok(article.children.length)
   }
-  click(nav,'Runs')
+  desk.open('runs')
   assert.equal(article.children.find(e=>e.oninput).hidden,true)
   click(article,'Own cases')
   assert.equal(article.children.find(e=>e.oninput).hidden,false)
@@ -115,11 +112,11 @@ test('desk navigation, bilingual search, request evidence, case import, marks, c
   click(article,'Accept')
   assert.match(article.text,/Accepted/)
   assert.ok(article.children.some(c=>c.className==='track'&&c.children.length))
-  click(nav,'Reviews')
+  desk.open('reviews')
   assert.match(article.text,/Human marks · 1/)
   click(article,'Review next teaching day')
   assert.match(article.text,/average/)
-  click(nav,'Runs')
+  desk.open('runs')
   click(article,'inspect')
   await click(article,'Run all operations')
   assert.match(article.text,/4 \/ 4/)

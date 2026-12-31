@@ -3,6 +3,8 @@ const INNER = ['president', 'deputy', 'trustees', 'founders', 'trustees-chair', 
 const GROUPS = ['engineering', 'management', 'law', 'economics', 'languages', 'social'], SHARE = [0.3, 0.25, 0.17, 0.14, 0.08, 0.06];
 const TAU = Math.PI * 2, still = matchMedia('(prefers-reduced-motion: reduce)');
 
+// Drawn in the tone of the page: dark ink on white, light ink on black.
+const LIGHT = globalThis.document?.documentElement?.dataset?.tone === 'light', INK = LIGHT ? '10,10,10' : '250,250,250', PAPER = LIGHT ? '#fff' : '#0a0a0a';
 export function createScene(canvas, { onPick = () => {}, label = d => d.desk } = {}) {
   const c = canvas.getContext('2d'), nodes = new Map(), sparks = [], dots = [];
   let w = 0, h = 0, k = 1, turn = 0, o = null, hot = null, count = 0, last = 0, raf = 0;
@@ -32,9 +34,9 @@ export function createScene(canvas, { onPick = () => {}, label = d => d.desk } =
   function draw(dt) {
     c.clearRect(0, 0, w, h); if (!o) return;
     const mood = o.mood ?? 1;
-    c.fillStyle = `rgba(250,250,250,${0.28 + 0.42 * mood})`;
+    c.fillStyle = `rgba(${INK},${0.28 + 0.42 * mood})`;
     for (const [r, a] of dots) { const [x, y, z] = project(r, a); c.fillRect(x, y, z * 1.5, z * 1.5); }
-    c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.07)';
+    c.lineWidth = 1; c.strokeStyle = `rgba(${INK},.09)`;
     for (const r of [0.17, 0.37, 0.6]) { c.beginPath(); for (let i = 0; i <= 72; i++) { const [x, y] = project(r, i / 72 * TAU); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
     c.lineCap = 'round';
     for (let i = sparks.length - 1; i >= 0; i--) {
@@ -50,11 +52,11 @@ export function createScene(canvas, { onPick = () => {}, label = d => d.desk } =
       const size = (3.5 + Math.sqrt(d.staff) * 2.6) * z * Math.min(1.15, k / 330), halo = Math.min(k * 0.13, Math.sqrt(d.waiting) * 1.5 * z);
       n.x = x; n.y = y; n.size = size;
       if (halo > 1) { c.fillStyle = `rgba(${tone},.13)`; c.beginPath(); c.arc(x, y, size + halo, 0, TAU); c.fill(); }
-      c.fillStyle = '#0a0a0a'; c.beginPath(); c.arc(x, y, size, 0, TAU); c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 1.4; c.stroke();
+      c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, size, 0, TAU); c.fill();
+      c.strokeStyle = `rgba(${INK},.28)`; c.lineWidth = 1.4; c.stroke();
       c.strokeStyle = `rgb(${tone})`; c.lineWidth = 2.6; c.beginPath(); c.arc(x, y, size, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, d.load)); c.stroke();
       if (n.flash > 0.02) { c.fillStyle = `rgba(${tone},${n.flash * 0.55})`; c.beginPath(); c.arc(x, y, size * 0.6, 0, TAU); c.fill(); n.flash *= Math.exp(-dt * 4); }
-      if (n === hot || (k > 300 && (d.waiting > 5 || n.r === 0 || d.desk.startsWith('teacher')))) { c.font = `${n === hot ? 600 : 400} ${n === hot ? 14 : 11.5}px Vazirmatn, system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = n === hot ? '#fff' : 'rgba(255,255,255,.72)'; c.fillText(label(d) + (d.waiting ? ` · ${d.waiting.toLocaleString(document.documentElement.lang === 'fa' ? 'fa' : 'en')}` : ''), x, y - size - 7); }
+      if (n === hot || (k > 300 && (d.waiting > 5 || n.r === 0 || d.desk.startsWith('teacher')))) { c.font = `${n === hot ? 600 : 400} ${n === hot ? 14 : 11.5}px Vazirmatn, system-ui, sans-serif`; c.textAlign = 'center'; c.fillStyle = n === hot ? `rgb(${INK})` : `rgba(${INK},.78)`; c.fillText(label(d) + (d.waiting ? ` · ${d.waiting.toLocaleString(document.documentElement.lang === 'fa' ? 'fa' : 'en')}` : ''), x, y - size - 7); }
     }
   }
   function loop(now) { const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (!still.matches) { turn += dt * 0.018; draw(dt); } raf = requestAnimationFrame(loop); }
