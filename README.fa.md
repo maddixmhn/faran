@@ -1,6 +1,18 @@
 # FaranLMS
 
-[داشبورد مشترک FaranLMS و X-RAY](desk/index.html)
+**[باز کردن FaranLMS](https://faranlms.vercel.app)** (admin / admin) · [برنامهٔ اندروید](https://github.com/maddixmhn/faranlms/releases/latest) · [X-RAY](https://github.com/maddixmhn/x-ray) · [English](README.md)
+
+![پردیس](docs/site-campus.jpg)
+
+نصب FaranLMS و X-RAY با یک دستور:
+
+```bash
+curl -fsSL https://faranlms.vercel.app/install.sh | bash     # مک و لینوکس
+```
+
+```powershell
+irm https://faranlms.vercel.app/install.ps1 | iex            # ویندوز
+```
 
 
 <div align="center">
@@ -87,16 +99,6 @@ python faran.py status
 
 `seed` مجموعهٔ مصنوعی تکرارپذیر را می‌سازد، `run` یک گردش‌کار نمونه را اجرا و ثبت می‌کند، و `status` خلاصهٔ وضعیت/ارزیابی را چاپ می‌کند. فایل وضعیت در `.faran/state.json` قرار می‌گیرد و جزو مخزن عمومی نیست. شناسهٔ تکراریِ همان تسک دوباره اثر جانبی ایجاد نمی‌کند.
 
-## اجرای داشبورد وب
-
-```powershell
-python -m http.server 8000
-```
-
-سپس `http://localhost:8000` را باز کنید. در نوار کناری بین نمای کلی، ساختار سازمانی، ایجنت‌ها، درس‌ها، مأموریت‌ها، اجراها و دربارهٔ پروژه جابه‌جا شوید. دکمهٔ «اجرای گردش‌کار نمونه» فقط fixture محلی را اجرا می‌کند. در صفحهٔ گزارش، رویدادهای پاک‌سازی‌شده را به JSON صادر و در ارزیاب بارگذاری کنید.
-
-دادهٔ رابط وب در مرورگر فعلی ذخیره می‌شود. برای پاک‌کردن وضعیت نمونه، دادهٔ سایت محلی را از تنظیمات مرورگر حذف کنید. روی دستگاه دیگری همین تاریخچه در دسترس نیست، زیرا backend یا پایگاه دادهٔ مشترک هنوز پیاده‌سازی نشده است.
-
 ## ساخت نسخهٔ اندروید
 
 ```powershell
@@ -168,7 +170,3 @@ infra/workflow/               Compose، نمونهٔ n8n و runbook
 
 [سامانه](https://faranlms.vercel.app/) · [ارائهٔ درسی و نسخهٔ چاپی](https://faranlms.vercel.app/docs/seminar.html) · [مقاله](docs/ARTICLE.md) · [کد پروژه](https://github.com/maddixmhn/faranlms)
 گراف ایستای پنج فایل هستهٔ دو پروژه با Graphify شامل ۵۰ گره، ۷۱ رابطه و ۹ اجتماع است. برای سرویس خلاصهٔ اجرا نمادی استخراج نشد. [دادهٔ گراف](docs/code-graph.json)
-
-## انتشار روی Cloudflare Pages
-
-در Pages مخزن همین پروژه را متصل کنید. دستور ساخت `python3 scripts/build_pages.py` و پوشهٔ خروجی `pages-dist` است. این بسته شامل داشبورد، مقاله و ارائهٔ درسی است. برای سرویس‌های محلی دانشگاه، میزبان پایدار و مسیر احراز هویت جداگانه لازم است.

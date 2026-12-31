@@ -1,9 +1,6 @@
 *
 !index.html
 !app.js
-!core.mjs
-!style.css
-!site.css
 !icon.svg
 !sw.js
 !manifest.webmanifest
@@ -22,11 +19,8 @@ docs/*
 !docs/semester-web.html
 !docs/semester-web.json
 
-!dashboard.html
 !login.html
 !gate.js
-!library
-!library/**
 
 !docs/execution-evidence.png
 !docs/execution-evidence.json
@@ -49,14 +43,11 @@ docs/*
 !topology/**
 !docs/homelable-infrastructure.jpg
 
-!university.css
 !university/
 !university/**
 !docs/verified-organization.jpg
 !docs/verified-evaluation-lab.jpg
 
-!studio.css
-!studio.js
 !docs/project-status.json
 !api/
 !api/project-status.js
@@ -75,7 +66,6 @@ campus/*
 !updates.mjs
 !room.css
 !tower.svg
-!portal.html
 !campus/room.mjs
 !campus/administration.mjs
 
@@ -85,4 +75,17 @@ campus/*
 !install.sh
 !install.ps1
 !faranlms.cmd
-!back.js
+
+!shell
+!shell/**
+!report
+!report/**
+!start
+!start/**
+!pictures
+!pictures/**
+!docs/campus-live.png
+!docs/homelable-infrastructure.jpg
+!docs/verified-organization.jpg
+!docs/verified-evaluation-lab.jpg
+!docs/docker-desktop.jpg

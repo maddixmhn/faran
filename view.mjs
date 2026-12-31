@@ -1,9 +1,8 @@
 import {createUniversity,STEP,TERM} from './campus/sim.mjs'
 import {administration} from './campus/administration.mjs'
 import {WORK} from './campus/university.mjs'
-import {checkUpdate} from './updates.mjs'
 const $=id=>document.getElementById(id)
-let architecture,fa=false,id=0,local,data,os=0,busy=false
+let architecture,fa=document.documentElement.lang==='fa',id=0,local,data,busy=false
 const t=(en,faText)=>fa?faText:en
 const label=n=>n.label[+fa].replace(/\d+/g,v=>fa?num(Number(v)):v)
 const num=n=>n.toLocaleString(fa?'fa-IR':'en-US')
@@ -14,7 +13,6 @@ if(!served){
   const simulation=await import('./campus/room.mjs')
   architecture=simulation.architecture
   local=simulation.createRoom()
-  $('android').hidden=!native
 }
 function replace(area,html){
   const key=document.activeElement.dataset.key
@@ -58,7 +56,7 @@ function render(){
   if(series.length>30)series.shift()
   queueHistory.set(id,series)
   const heading=t(['University','Faculty','Department','Class','Student'],['دانشگاه','دانشکده','گروه آموزشی','کلاس','دانشجو'])
-  replace(document.querySelector('nav'),path.map((a,i)=>i===level?'<span aria-current="location">'+label(a)+'</span>':'<button data-id="'+a.id+'" data-key="'+a.id+'">'+label(a)+'</button>').join(' / '))
+  replace(document.querySelector('#map nav'),path.map((a,i)=>i===level?'<span aria-current="location">'+label(a)+'</span>':'<button data-id="'+a.id+'" data-key="'+a.id+'">'+label(a)+'</button>').join(' / '))
   let story=''
   if(s){
     const h=s.history.at(-1),before=s.history.at(-2)
@@ -111,36 +109,16 @@ async function refresh(action='state',target=id){
     $('error').textContent=t('Cannot refresh. Check the local server.','به‌روزرسانی ممکن نیست. سرور محلی را بررسی کنید.')
   }finally{busy=false}
 }
-$('menu').onclick=()=>$('landing').showModal()
 $('table').onclick=()=>$('ledger').showModal()
 document.onkeydown=e=>{
   if(e.key==='Escape'&&!document.querySelector('dialog[open]'))back()
 }
-document.querySelector('nav').onclick=$('rows').onclick=e=>{
+document.querySelector('#map nav').onclick=$('rows').onclick=e=>{
   const button=e.target.closest('button')
   if(button)refresh('state',Number(button.dataset.id))
 }
 $('night').onclick=e=>{if(e.target.dataset.key==='run')refresh('review')}
 $('night').onchange=e=>refresh(e.target.checked?'on':'off')
-function install(){
-  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
-  const commands=[
-    [t('Clone','دریافت پروژه'),'git clone https://github.com/maddixmhn/faranlms.git\ncd faranlms'],
-    [t('Build','ساخت تصویر'),'docker build -t faranlms:local .'],
-    [t('Start','شروع'),'docker run -d --name faranlms -e TZ='+zone+' -p 127.0.0.1:4600:4600 faranlms:local'],
-    [t('Stop','توقف'),'docker stop faranlms'],
-    [t('Restart','شروع دوباره'),'docker start faranlms'],
-    [t('Remove container, image and cloned folder including local edits','حذف کانتینر، تصویر و پوشه پروژه همراه تغییرات محلی'),'docker rm -f faranlms\ndocker image rm faranlms:local\ncd ..\n'+(os===1?'Remove-Item -Recurse -Force -LiteralPath .\\faranlms':'rm -rf -- ./faranlms')]]
-  $('install').innerHTML='<h2>'+t('Local installation','نصب محلی')+'</h2><div class="tools">'+['macOS','Windows','Linux'].map((name,i)=>'<button data-os="'+i+'" aria-pressed="'+(os===i)+'">'+name+'</button>').join('')+'</div><p>'+t('Requires Git and Docker. Run in order in ','به گیت و داکر نیاز دارید. دستورها را به ترتیب در ')+(os===1?'PowerShell':os===0?'zsh':'bash')+t('. Open ',' اجرا کنید. سپس باز کنید ')+ '<bdi>http://127.0.0.1:4600</bdi></p>'+commands.map(([name,cmd])=>'<b>'+name+'</b><pre dir="ltr">'+cmd+'</pre><button data-copy>'+t('Copy','کپی')+'</button><hr>').join('')
-}
-$('install').onclick=async e=>{
-  const b=e.target
-  if(b.hasAttribute('data-os')){os=Number(b.dataset.os);install();$('install').querySelector('[aria-pressed=true]').focus()}
-  if(b.hasAttribute('data-copy')){
-    try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent=t('Copied','کپی شد')}
-    catch{b.textContent=t('Select and copy manually','متن را انتخاب و کپی کنید')}
-  }
-}
 let connection = {}
 function showConnection(){
   const states = {
@@ -172,29 +150,13 @@ function language(){
   showConnection()
   document.documentElement.lang=fa?'fa':'en'
   document.documentElement.dir=fa?'rtl':'ltr'
-  $('desk').textContent=t('Desk','داشبورد')
-  document.title=$('brand').textContent=t('FaranLMS / Control room','FaranLMS / اتاق کنترل')
+  document.title=t('FaranLMS / Control room','FaranLMS / اتاق کنترل')
   $('admin').textContent=t('Administration','ساختمان اداری')
-  $('language').textContent=t('فارسی','English')
   $('rule').textContent=t('Simulation, no model runs','شبیه‌سازی است، هیچ مدلی اجرا نمی‌شود')
   $('table').textContent=t('Full table','جدول کامل')
-  $('menu').textContent=t('Menu','منو')
-  $('title').textContent=t('FaranLMS','دانشگاه FaranLMS')
-  $('download').textContent=t('Android downloads','دانلود نسخهٔ اندروید')
   document.querySelectorAll('.close').forEach(b=>b.textContent=t('Close','بستن'))
-  $('android').innerHTML='<button>'+t('Check GitHub for updates','بررسی نسخه جدید در گیت‌هاب')+'</button><p role="status"></p>'
-  install()
   if(data)render()
 }
-$('android').onclick=async e=>{
-  if(e.target.tagName!=='BUTTON')return
-  const output=$('android').querySelector('p')
-  try{
-    const result=await checkUpdate(tag=>confirm(t('Open APK download for ','دانلود نسخه زیر باز شود؟ ')+tag),url=>location.assign(url))
-    output.textContent=result==='current'?t('Up to date','نسخه فعلی به‌روز است'):result==='cancel'?t('Cancelled','لغو شد'):''
-  }catch{output.textContent=t('Update check failed','بررسی نسخه ناموفق بود')}
-}
-$('language').onclick=()=>{fa=!fa;language()}
 language()
 await refresh()
 setInterval(()=>{local?.tick();refresh()},2000)

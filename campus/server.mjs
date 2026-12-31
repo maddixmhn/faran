@@ -1,4 +1,5 @@
 // node campus/server.mjs    The campus on one computer: API, MCP and the admin console. No packages to install.
+import { siteFile } from './files.mjs';
 import { createServer } from 'node:http';
 import { readFile, writeFile, rename, mkdir, chmod } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
@@ -81,8 +82,6 @@ export async function start({ dir = path.join(HERE, 'data'), port = Number(proce
     if (m?.method === 'tools/list') return { tools: Object.entries(tools).map(([name, [description, properties]]) => ({ name, description, inputSchema: { type: 'object', properties }, annotations: { readOnlyHint: true } })) };
     if (m?.method === 'tools/call' && Object.hasOwn(tools, m.params?.name)) return { content: [{ type: 'text', text: JSON.stringify(tools[m.params.name][2](m.params.arguments ?? {})) }] };
   };
-  const pages = { '/': 'console.html', '/console.html': 'console.html', '/console.css': 'console.css', '/console.mjs': 'console.mjs', '/engine.mjs': 'engine.mjs', '/sim.mjs': 'sim.mjs', '/university.mjs': 'university.mjs', '/scene.mjs': 'scene.mjs' };
-  const types = { '.html': 'text/html', '.css': 'text/css', '.mjs': 'text/javascript' };
 
   const server = createServer(async (req, res) => {
     const u = new URL(req.url, 'http://campus'), origin = req.headers.origin;
@@ -91,12 +90,11 @@ export async function start({ dir = path.join(HERE, 'data'), port = Number(proce
     const send = (code, body) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); };
     try {
       if (req.method === 'OPTIONS') return res.writeHead(204).end();
-      if (req.method === 'GET' && Object.hasOwn(pages, u.pathname)) {
-        const f = pages[u.pathname];
-        res.writeHead(200, { 'content-type': `${types[path.extname(f)]}; charset=utf-8`, 'content-security-policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'" });
-        return res.end(await readFile(path.join(HERE, f)));
+      const page = req.method === 'GET' && !u.pathname.startsWith('/api/') && siteFile(u.pathname === '/console.html' ? '/campus/console.html' : u.pathname);
+      if (page) {
+        res.writeHead(200, { 'content-type': page.type, 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://x-ray-eval.vercel.app https://api.github.com; frame-ancestors 'none'; base-uri 'none'" });
+        return res.end(await readFile(page.file));
       }
-      if (u.pathname === '/topology/brand/Vazirmatn.woff2') { res.writeHead(200, { 'content-type': 'font/woff2' }); return res.end(await readFile(path.join(REPO, 'topology/brand/Vazirmatn.woff2'))); }
       if (u.pathname === '/favicon.ico') return res.writeHead(204).end();
       if (u.pathname === '/api/health') return send(200, { ok: true, name: 'faran-campus' });
       const minute = Math.floor(Date.now() / 60000); if (misses.get('at') !== minute) { misses.clear(); misses.set('at', minute); }

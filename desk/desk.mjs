@@ -13,8 +13,10 @@ const $=s=>document.querySelector(s), article=$('article'), search=$('#search')
 export function mount(campus=createUniversity()){
 const room=createRoom()
 let scope='all'
-let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,group=-1,menu=false,own=false,sort=0,filter='',back
-let fa=globalThis.location?.search==='?fa',page=0,view,report,selected,scene,limit=60,status,old={}
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,own=false,sort=0,filter='',back
+const PAGES=['overview','units','courses','groups','students','requests','late','events','agents','tools','x-ray','runs','reviews','administration','measurements','connect']
+const asked=()=>Math.max(0,PAGES.indexOf(globalThis.location?.hash?.slice(1)))
+let fa=document.documentElement.lang==='fa',page=asked(),view,report,selected,scene,limit=60,status,old={}
 let draft=JSON.stringify(examples.inspect,null,2),runs=[]
 const t=(en,ir)=>fa?ir:en
 const digits=value=>fa?String(value).replace(/\d/g,n=>'۰۱۲۳۴۵۶۷۸۹'[n]):String(value)
@@ -30,8 +32,8 @@ function add(tag,text,action,parent=article){
 const line=text=>add('p',text)
 const button=(text,action)=>add('button',text,action)
 function go(i,item,quiet){
-  if(!quiet&&i!==page)globalThis.history?.pushState?.({page:i,back:true},'')
-  group=-1;menu=false;sort=0;filter=''
+  if(!quiet&&i!==page){globalThis.history?.pushState?.({page:i,back:true},'','#'+PAGES[i]);globalThis.dispatchEvent?.(new Event('place'))}
+  sort=0;filter=''
   page=i; selected=item; limit=60; search.value=''; render(); window.scrollTo(0,0)
 }
 function advance(days){
@@ -118,7 +120,7 @@ function download(data){
 }
 function findings(){
   const {score,desks,agents,audit}=report
-  const side=$('aside')
+  const side=$('#picture aside')
   const dial=add('h1',t('Score ','امتیاز ')+score.value+' / 100',null,side)
   dial.setAttribute('style','--score:'+score.value+'%')
   const parts=t('On time|Correct|Flow|Mood','به‌موقع|درست|گردش کار|رضایت').split('|')
@@ -187,7 +189,7 @@ function trials(){
   button(t('Export runs','دریافت اجراها'),()=>download(runs))
 }
 function tools(){
-  for(const [url,en,ir] of [['../','Control room','اتاق کنترل'],['../campus/console.html','Campus simulator','شبیه‌ساز'],['../dashboard.html','Workflow','گردش کار'],['../portal.html','Portal','درگاه'],['lab.html','Data lab','آزمایشگاه داده'],['capacity.html','Queue model','مدل صف']])add('a',t(en,ir)).href=url+(fa&&!url.startsWith('..')?'?fa':'')
+  for(const [url,en,ir] of [['../','Control room','اتاق کنترل'],['../campus/console.html','Campus simulator','شبیه‌ساز'],['../report/','First run','نخستین اجرا'],['../university/about.html','University','دانشگاه'],['https://x-ray-eval.vercel.app/lab/','Data lab','آزمایشگاه داده'],['https://x-ray-eval.vercel.app/lab/capacity.html','Queue model','مدل صف']])add('a',t(en,ir)).href=url
   line(t('Run one local server at a time','هر بار یک سرور محلی اجرا کنید'))
   for(const cmd of ['node room.mjs','bash campus/campus.sh','campus/campus.ps1','node campus/server.mjs','http://127.0.0.1:4600/api/university','http://127.0.0.1:4600/api/university/events','http://127.0.0.1:4600/mcp'])line(cmd).dir='ltr'
   add('h2',t('Archived project status','وضعیت بایگانی‌شدهٔ پروژه'))
@@ -219,33 +221,10 @@ function chart(){
 }
 function render(){
   document.documentElement.lang=t('en','fa');document.documentElement.dir=t('ltr','rtl')
-  document.body.classList.toggle('dark',page>=10&&page!==13&&page!==14)
-  $('#lang').textContent=t('فارسی','English')
+  document.body.classList.toggle('score',page===10)
   $('#demo').textContent=t('Demo · Week ','نمونه · هفتهٔ ')+digits(view.week)
   search.placeholder=t('Search campus  /','جست‌وجوی دانشگاه  /')
   search.setAttribute('aria-label',search.placeholder)
-  $('#library').textContent=t('Archive','بایگانی')
-  $('nav').replaceChildren()
-  const nav=$('nav')
-  nav.classList.toggle('open',menu)
-  $('#menu').textContent=t('Menu','فهرست')
-  $('#menu').setAttribute('aria-expanded',String(menu))
-  $('#menu').onclick=()=>{menu=!menu;group=-1;render()}
-  const groups=[[0,1,8,13],[2,3,4],[5,6,7],[15,10,11,12,14,9]]
-  const headings=t('Campus|Study|Activity|X-RAY','دانشگاه|آموزش|فعالیت|X-RAY').split('|')
-  groups.forEach((ids,i)=>{
-    const toggle=add('button',headings[i]+' ⌄',()=>{
-      group=group===i?-1:i
-      render()
-      nav.children[group===i?4+groups.slice(0,i).flat().length:i].focus?.()
-    },nav)
-    toggle.setAttribute('aria-expanded',String(group===i))
-    toggle.setAttribute('aria-current',String(ids.includes(page)))
-  })
-  groups.forEach((ids,g)=>ids.forEach(i=>{
-    const link=add('button',names()[i],()=>{back=null;go(i)},nav)
-    link.hidden=group!==g;link.setAttribute('aria-current',String(page===i))
-  }))
   article.replaceChildren();$('#filters').replaceChildren()
   const show=(page===0||page===10)&&!search.value.trim()
   $('#picture').hidden=!show
@@ -255,7 +234,7 @@ function render(){
   if(page===14)return records({add,t,article,fa,data:old,title:names()[14]})
   if(page===15)return connect({add,t,title:names()[15]})
   if(show){
-    const side=$('aside');side.replaceChildren()
+    const side=$('#picture aside');side.replaceChildren()
     if(page===10)findings()
     else {
       add('h1',t('Campus','دانشگاه'),null,side)
@@ -283,18 +262,18 @@ function render(){
     line(t('Human marks','نظر انسانی')+' · '+runs.flatMap(r=>r.rows).filter(r=>r.human!==undefined).length)
   }else list()
 }
-$('#lang').onclick=()=>{fa=!fa;render()}
 search.oninput=()=>{limit=60;render()}
 document.onkeydown=e=>{
   if(e.key==='Escape'){
-    if(group!==-1||menu){group=-1;menu=false;render()}
-    else if(selected&&back)restore()
+    if(selected&&back)restore()
     else go(0)
   }
   if(e.key==='/'&&!e.target.matches('input,textarea')){e.preventDefault();search.focus()}
 }
-globalThis.addEventListener?.('popstate',e=>go(e.state?.page??0,null,true))
+globalThis.addEventListener?.('popstate',e=>go(e.state?.page??asked(),null,true))
+globalThis.addEventListener?.('hashchange',()=>{back=null;go(asked(),null,true)})
 advance(15)
 load().then(data=>{old=data;if(page===14)render()})
 fetch('../docs/project-status.json').then(r=>r.json()).then(data=>{status=data;if(page===9)render()}).catch(()=>{})
+return {open(name){back=null;go(PAGES.indexOf(name))},language(ir){fa=ir;render()}}
 }

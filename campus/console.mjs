@@ -3,7 +3,7 @@ import { UNITS, GROUPS, WORK } from './university.mjs';
 import { createScene } from './scene.mjs';
 
 const $ = id => document.getElementById(id), store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
-let en = store.get('lang') === 'en';
+let en = store.get('lang') !== 'fa';
 const W = {
   title: ['اتاق فرمان دانشگاه', 'University control room'], gateTitle: ['ورود به اتاق فرمان', 'Enter the control room'],
   gateText: ['نام کاربری و رمز نمایشی: admin و admin. همه چیز در مرورگر خودتان اجرا می‌شود. روی کامپیوتری که کمپوس روشن است، کلید مدیر را به جای رمز بنویسید.', 'Demo user and password: admin and admin. Everything runs in your own browser. On the computer that runs the campus, use the admin key as the password.'],
@@ -120,6 +120,7 @@ async function enter(s) {
   if ((await s.view()).off) await s.send({ do: 'start', students: 2000, seed: 1404, pressure: 1 });
   tick();
 }
+$('key').onclick = () => { $('gate').hidden = !$('gate').hidden; };
 $('login').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target.elements, demo = f.user.value.trim() === 'admin' && f.pass.value === 'admin';
   if (demo) return enter(local());
@@ -130,3 +131,5 @@ $('setup').addEventListener('submit', e => { e.preventDefault(); const f = e.tar
 $('truth').addEventListener('click', async () => { const r = await act({ do: 'planted' }); if (r) $('truthList').replaceChildren(...r.planted.map(p => { const a = view.agents.find(x => x.id === p.id); return el('li', { textContent: `${en ? a.en : a.fa}: ${t(p.how)}` }); })); });
 $('lang').addEventListener('click', () => { en = !en; store.set('lang', en ? 'en' : 'fa'); words(); paint(); });
 words();
+const real = await fetch('/api/overview').then(r => r.status === 401, () => false);
+if (real) $('gate').hidden = false; else enter(local());

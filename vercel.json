@@ -22,5 +22,37 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/dashboard.html",
+      "destination": "/report/",
+      "permanent": false
+    },
+    {
+      "source": "/portal.html",
+      "destination": "/university/about.html",
+      "permanent": false
+    },
+    {
+      "source": "/library/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/topology/view.html",
+      "destination": "/topology/",
+      "permanent": false
+    },
+    {
+      "source": "/desk/lab.html",
+      "destination": "https://x-ray-eval.vercel.app/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/desk/capacity.html",
+      "destination": "https://x-ray-eval.vercel.app/lab/capacity.html",
+      "permanent": false
+    }
   ]
 }

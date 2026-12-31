@@ -2,9 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {campusMap,placeLabels} from '../desk/map.mjs'
-import {localize} from '../desk/locale.mjs'
-import {labPage} from '../scripts/sync-xray.mjs'
-import {words} from '../desk/words.mjs'
 
 test('priority labels stay inside the scene and never overlap',()=>{
   for(const w of [390,1300]){
@@ -29,7 +26,7 @@ test('paused maps draw late labels, pick the right desk and resume in both modes
     const canvas={getContext:()=>ctx,getBoundingClientRect:()=>({width,height:430})}
     const scene=campusMap(canvas,id=>picked=id)
     const state={view:{students:50,desks:[{desk:'president',late:0},{desk:'late',late:12}]},
-      label:d=>localize(String(d.late),fa),night,fa,paused:true}
+      label:d=>fa?d.late.toLocaleString('fa-IR'):String(d.late),night,fa,paused:true}
     scene.update(state)
     assert.equal(frame,null)
     const [label,offsetX,offsetY]=labels[0]
@@ -41,18 +38,3 @@ test('paused maps draw late labels, pick the right desk and resume in both modes
   }
 })
 
-test('lab labels, numeric messages, chart ticks and validation errors translate',()=>{
-  for(const [source,target] of Object.entries(words))assert.equal(localize(source,false),target)
-  assert.equal(localize('صفحهٔ ۱۲ از ۲۱',false),'Page 12 of 21')
-  assert.equal(localize('۹۳٫۵٪',false),'93.5%')
-  assert.equal(localize('روز 15',true),'روز ۱۵')
-  for(const page of ['lab','capacity']){
-    const html=readFileSync(new URL('../desk/'+page+'.html',import.meta.url),'utf8')
-    const name=page==='lab'?'index':page
-    const upstream=readFileSync(new URL('../desk/xray/lab/'+name+'.html',import.meta.url),'utf8')
-    assert.ok(labPage(upstream,name)===html,'generated page must match wrapper')
-    assert.ok(html.indexOf('lab-view.mjs')>0&&html.indexOf('lab-view.mjs')<html.indexOf('./'+page+'.mjs'))
-    for(const [,s] of html.split('<footer')[0].matchAll(/>([^<>]+)</g))
-      assert.doesNotMatch(localize(s,false),/[آ-ی]/)
-  }
-})
