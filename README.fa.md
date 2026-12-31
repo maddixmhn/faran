@@ -1,5 +1,7 @@
 # FaranLMS
 
+**همزاد دیجیتال دانشگاه خودگردان** · بخشی از FARAN LAB
+
 **[باز کردن FaranLMS](https://faranlms.vercel.app)** (admin / admin) · [برنامهٔ اندروید](https://github.com/maddixmhn/faranlms/releases/latest) · [X-RAY](https://github.com/maddixmhn/x-ray) · [English](README.md)
 
 ![پردیس](docs/site-campus.jpg)
