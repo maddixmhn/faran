@@ -13,7 +13,8 @@ const base = process.env.BASE, width = +(process.argv[2] || 1300)
   const phone = width < 861
   if (phone) { assert.equal(await page.locator('#side').isVisible(), false); await page.click('#uiMenu'); await page.waitForFunction(() => document.querySelector('#side').getBoundingClientRect().left === 0) }
   const article = page.locator('#side a[href^="/docs/article"]')
-  if (!await article.isVisible()) await page.locator('#side details', { has: page.locator('a[href^="/docs/article"]') }).locator('summary').click()
+  await article.waitFor({ state: 'attached' }); await page.waitForLoadState('load')
+  if (!await article.isVisible()) await page.locator('#side details:not([open])', { has: page.locator('a[href^="/docs/article"]') }).locator('summary').click()
   await article.click(); await page.waitForURL(/article/)
   for (const lang of (process.argv[3] || 'en,fa').split(',')) {
     if (await page.getAttribute('html', 'data-ui') !== lang) { if (phone) await page.click('#uiMenu'); await page.click('#uiLang'); await page.waitForFunction(l => document.documentElement.dataset.ui === l, lang) }

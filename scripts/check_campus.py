@@ -42,20 +42,22 @@ try:
     for width in (1300, 390):
         call(session + '/goog/cdp/execute', {'cmd': 'Emulation.setDeviceMetricsOverride',
              'params': {'width': width, 'height': 850, 'deviceScaleFactor': 1, 'mobile': False}})
+        call(session + '/url', {'url': host + '/login.html'})
+        js("localStorage.clear()")
         call(session + '/url', {'url': host})
-        wait_for("document.querySelector('#connection').textContent.includes('connected')")
+        wait_for("location.pathname === '/login.html' && document.readyState === 'complete'")
+        js("document.querySelector('[name=username]').value = document.querySelector('[name=password]').value = 'admin'; document.querySelector('form').requestSubmit()")
+        wait_for("location.pathname !== '/login.html' && !!document.querySelector('#uiLang') && document.querySelector('#connection')?.textContent.includes('connected')")
         for lang in ('en', 'fa'):
             if lang == 'fa':
-                js("document.querySelector('#language').click()")
-                wait_for("document.querySelector('#connection').textContent.includes('متصل')")
-            js("document.querySelector('#menu').click()")
-            wait_for("document.querySelector('#landing').open && !document.querySelector('#tasks').hidden")
+                js("document.querySelector('#uiLang').click()")
+                wait_for("document.querySelector('#connection')?.textContent.includes('متصل')")
+            wait_for("!document.querySelector('#tasks').hidden")
             if width == 1300 and lang == 'en':
                 js("document.querySelector('#submitDemo').click()")
                 wait_for("document.querySelector('#result').textContent.includes('No reply yet')")
                 task = call(host + '/paperclip')['task']
                 assert task['id'] and task['status'] == 'todo' and task['result'] is None
-            js("document.querySelector('#landing .close').click()")
             assert js("return document.documentElement.scrollWidth <= innerWidth")
             js("document.querySelector('footer').scrollIntoView()")
             Path(f'campus-{width}-{lang}.png').write_bytes(base64.b64decode(call(session + '/screenshot')['value']))
