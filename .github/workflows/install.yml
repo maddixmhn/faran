@@ -2,7 +2,7 @@
 name: install
 on:
   pull_request:
-    paths: [install.sh, install.ps1, faranlms.cmd, 'campus/**', .github/workflows/install.yml]
+    paths: [install.sh, install.ps1, start.mjs, faranlms.cmd, .dockerignore, 'campus/**', .github/workflows/install.yml]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: "install-${{ github.ref }}", cancel-in-progress: true }
@@ -10,23 +10,26 @@ env:
   FARAN_BRANCH: ${{ github.head_ref || github.ref_name }}
 jobs:
   unix:
-    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-latest] } }
+    strategy: { fail-fast: false, matrix: { include: [{ os: ubuntu-latest, way: --github }, { os: macos-latest, way: --github }, { os: ubuntu-latest, way: --docker }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - name: From nothing to a connected X-RAY
         run: |
-          export FARAN_HOME=$RUNNER_TEMP/faran PATH=/usr/bin:/bin:/usr/sbin:/sbin
-          bash install.sh > "$RUNNER_TEMP/out.txt" 2>&1 & 
+          export FARAN_HOME=$RUNNER_TEMP/faran PATH=/usr/bin:/bin:/usr/sbin:/sbin; [ ${{ matrix.way }} = --github ] || export PATH=$PATH:/usr/local/bin
+          bash install.sh ${{ matrix.way }} > "$RUNNER_TEMP/out.txt" 2>&1 & 
           for i in $(seq 100); do [ -f "$FARAN_HOME/xray-link.txt" ] && grep -q Watching "$RUNNER_TEMP/out.txt" && break; sleep 3; done
           cat "$RUNNER_TEMP/out.txt"
-          link=$(cat "$FARAN_HOME/xray-link.txt"); key=${link##*key=}; echo "::add-mask::$key"; at=${link#*connect=}; at=${at%%&*}
+          link=$(head -1 "$FARAN_HOME/xray-link.txt"); key=${link##*key=}; echo "::add-mask::$key"; at=${link#*connect=}; at=${at%%&*}; at=${at//%3A/:}; at=${at//%2F//}
+          case $at in https://*) echo "public address: yes" ;; *) echo "::error::no tunnel worked here"; tail -20 "$FARAN_HOME/tunnel.log"; exit 1 ;; esac
+          [ "${{ matrix.way }}" = --github ] || grep -q 'runs (Docker)' "$RUNNER_TEMP/out.txt"
+          curl -fsS http://127.0.0.1:4700/room/room.html | grep -q X-RAY
           curl -fsS -H "Authorization: Bearer $key" -H 'Origin: https://x-ray-eval.vercel.app' -D - "$at/api/university" -o u.json | grep -i access-control-allow-origin
           grep -q '"students"' u.json
           [ "$(curl -s -o /dev/null -w '%{http_code}' "$at/api/university")" = 401 ]
-          kill -9 "$(cat "$FARAN_HOME/campus.pid")"
-          for i in $(seq 20); do sleep 3; grep -q 'starting it again' "$RUNNER_TEMP/out.txt" && curl -fs "$at/api/health" && break; done
+          if [ "${{ matrix.way }}" = --github ]; then kill -9 "$(cat "$FARAN_HOME/campus.pid")"; else docker kill faranlms-campus; fi
+          for i in $(seq 25); do sleep 3; grep -q 'is back' "$RUNNER_TEMP/out.txt" && curl -fs "$at/api/health" && break; done
           curl -fsS "$at/api/health" | grep faran-campus; echo; echo "came back after a kill"
           bash install.sh --stop; sleep 2; ! curl -fs -m 3 http://127.0.0.1:4600/api/health
   windows:
@@ -41,14 +44,15 @@ jobs:
         run: |
           $env:FARAN_HOME = "$env:RUNNER_TEMP\faran"; $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0;$env:ProgramFiles\PowerShell\7"
           $out = "$env:RUNNER_TEMP\out.txt"
-          Start-Process $env:WHICH -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"Get-Content -Raw '$PWD\install.ps1' | iex`"" -RedirectStandardOutput $out -RedirectStandardError "$out.err"
+          Start-Process $env:WHICH -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"`$env:PSModulePath=''; & ([scriptblock]::Create([IO.File]::ReadAllText('$PWD\install.ps1'))) --github`"" -RedirectStandardOutput $out -RedirectStandardError "$out.err"
           for ($i = 0; $i -lt 100; $i++) { if ((Test-Path "$env:FARAN_HOME\xray-link.txt") -and (Select-String Watching $out -Quiet)) { break }; Start-Sleep 3 }
           Get-Content $out, "$out.err"
-          $null = (Get-Content "$env:FARAN_HOME\xray-link.txt") -match '#connect=(.+)&key=(.+)$'; $at = $Matches[1]; $key = $Matches[2]; "::add-mask::$key"
+          if (@(Get-Content "$env:FARAN_HOME\xray-link.txt")[0] -notmatch '#connect=(.+)&key=(.+)$') { throw 'no link' }; $at = [uri]::UnescapeDataString($Matches[1]); $key = $Matches[2]; "::add-mask::$key"
+          if ($at -notlike 'https://*') { Get-Content "$env:FARAN_HOME\tunnel.log" -Tail 20; throw 'no tunnel worked here' }
           $r = Invoke-WebRequest "$at/api/university" -Headers @{ Authorization = "Bearer $key"; Origin = 'https://x-ray-eval.vercel.app' }
           if ("$($r.Headers['Access-Control-Allow-Origin'])" -ne 'https://x-ray-eval.vercel.app' -or $r.Content -notmatch '"students"') { throw 'X-RAY cannot read' }
-          Stop-Process -Id (Get-Content "$env:FARAN_HOME\campus.pid") -Force; Start-Sleep 5; $back = $false
+          Stop-Process -Id (Get-Content "$env:FARAN_HOME\campus.pid") -Force; Start-Sleep 12; $back = $false
           for ($i = 0; $i -lt 20 -and -not $back; $i++) { Start-Sleep 3; try { $back = (Invoke-RestMethod "$at/api/health" -TimeoutSec 5).name -eq 'faran-campus' } catch { } }
           if (-not $back) { Get-Content $out; throw 'did not come back after a kill' }; 'came back after a kill'
-          & $env:WHICH -NoProfile -ExecutionPolicy Bypass -File install.ps1 -Stop; Start-Sleep 2
+          & $env:WHICH -NoProfile -ExecutionPolicy Bypass -File install.ps1 --stop; Start-Sleep 2
           try { $null = Invoke-RestMethod http://127.0.0.1:4600/api/health -TimeoutSec 3; throw 'still running' } catch { if ("$_" -match 'still running') { throw } }; exit 0

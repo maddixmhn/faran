@@ -20,9 +20,8 @@ test('a missing file leaves out its table only',async()=>{
 })
 test('the button, the page and the scripts name the same address',()=>{
   const cmd=readFileSync('faranlms.cmd','utf8'); assert.ok(cmd.includes(COMMANDS.windows))
-  for(const file of ['install.sh','install.ps1']){
-    const s=readFileSync(file,'utf8'); assert.ok(s.includes(`https://faranlms.vercel.app/${file}`)); assert.match(s,/#connect=/); assert.match(s,/monitor/); assert.doesNotMatch(s,/Say.*\$key|say.*\$key/)
-  }
+  for(const file of ['install.sh','install.ps1']){const s=readFileSync(file,'utf8');assert.ok(s.includes(`https://faranlms.vercel.app/${file}`));assert.match(s,/start\.mjs/)}
+  const start=readFileSync('start.mjs','utf8');assert.match(start,/#connect=/);assert.match(start,/monitor/);assert.doesNotMatch(start,/say\([^)]*(?:\bkey\b|publish|link\()/)
   assert.doesNotMatch(readFileSync('install.ps1','latin1'),/[^\x00-\x7f]/,'Windows PowerShell 5 reads this file as ASCII')
   assert.doesNotMatch(readFileSync('install.ps1','utf8'),/^\s*exit\b/m,'exit would close the window of the person')
 })

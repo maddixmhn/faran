@@ -29,7 +29,8 @@ function add(tag,text,action,parent=article){
 }
 const line=text=>add('p',text)
 const button=(text,action)=>add('button',text,action)
-function go(i,item){
+function go(i,item,quiet){
+  if(!quiet&&i!==page)globalThis.history?.pushState?.({page:i,back:true},'')
   group=-1;menu=false;sort=0;filter=''
   page=i; selected=item; limit=60; search.value=''; render(); window.scrollTo(0,0)
 }
@@ -292,6 +293,7 @@ document.onkeydown=e=>{
   }
   if(e.key==='/'&&!e.target.matches('input,textarea')){e.preventDefault();search.focus()}
 }
+globalThis.addEventListener?.('popstate',e=>go(e.state?.page??0,null,true))
 advance(15)
 load().then(data=>{old=data;if(page===14)render()})
 fetch('../docs/project-status.json').then(r=>r.json()).then(data=>{status=data;if(page===9)render()}).catch(()=>{})
