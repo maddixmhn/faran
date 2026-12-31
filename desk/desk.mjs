@@ -6,6 +6,7 @@ import {campusMap} from './map.mjs'
 import {RULES} from './xray/room/evaluate.mjs'
 import {inspect} from './bridge.mjs'
 import {nameOf,timeOf} from './names.mjs'
+import {records,connect,load} from './records.mjs'
 import {examples,parse,runCase,compare} from './xray/run.mjs'
 
 const $=s=>document.querySelector(s), article=$('article'), search=$('#search')
@@ -13,12 +14,12 @@ export function mount(campus=createUniversity()){
 const room=createRoom()
 let scope='all'
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,group=-1,menu=false,own=false,sort=0,filter='',back
-let fa=globalThis.location?.search==='?fa',page=0,view,report,selected,scene,limit=60,status
+let fa=globalThis.location?.search==='?fa',page=0,view,report,selected,scene,limit=60,status,old={}
 let draft=JSON.stringify(examples.inspect,null,2),runs=[]
 const t=(en,ir)=>fa?ir:en
 const digits=value=>fa?String(value).replace(/\d/g,n=>'۰۱۲۳۴۵۶۷۸۹'[n]):String(value)
-const names=()=>t('Overview|Units|Courses|Groups|Students|Requests|Late|Events|Agents|Tools|X-RAY|Runs|Reviews|Administration',
-'نمای کلی|واحدها|درس‌ها|گروه‌ها|دانشجویان|درخواست‌ها|دیرکرد|رویدادها|عامل‌ها|ابزارها|X-RAY|اجراها|بازبینی|ساختار اداری').split('|')
+const names=()=>t('Overview|Units|Courses|Groups|Students|Requests|Late|Events|Agents|Tools|X-RAY|Runs|Reviews|Administration|Measurements|Connect',
+'نمای کلی|واحدها|درس‌ها|گروه‌ها|دانشجویان|درخواست‌ها|دیرکرد|رویدادها|عامل‌ها|ابزارها|X-RAY|اجراها|بازبینی|ساختار اداری|اندازه‌گیری‌ها|اتصال').split('|')
 function add(tag,text,action,parent=article){
   const el=document.createElement(tag)
   el.textContent=fa?String(text).replace(/(?:[a-zA-Z]+[a-zA-Z0-9:-]*|\d+)/g,m=>/^\d/.test(m)?digits(m):m):text
@@ -217,7 +218,7 @@ function chart(){
 }
 function render(){
   document.documentElement.lang=t('en','fa');document.documentElement.dir=t('ltr','rtl')
-  document.body.classList.toggle('dark',page>=10&&page!==13)
+  document.body.classList.toggle('dark',page>=10&&page!==13&&page!==14)
   $('#lang').textContent=t('فارسی','English')
   $('#demo').textContent=t('Demo · Week ','نمونه · هفتهٔ ')+digits(view.week)
   search.placeholder=t('Search campus  /','جست‌وجوی دانشگاه  /')
@@ -229,7 +230,7 @@ function render(){
   $('#menu').textContent=t('Menu','فهرست')
   $('#menu').setAttribute('aria-expanded',String(menu))
   $('#menu').onclick=()=>{menu=!menu;group=-1;render()}
-  const groups=[[0,1,8,13],[2,3,4],[5,6,7],[10,11,12,9]]
+  const groups=[[0,1,8,13],[2,3,4],[5,6,7],[15,10,11,12,14,9]]
   const headings=t('Campus|Study|Activity|X-RAY','دانشگاه|آموزش|فعالیت|X-RAY').split('|')
   groups.forEach((ids,i)=>{
     const toggle=add('button',headings[i]+' ⌄',()=>{
@@ -250,6 +251,8 @@ function render(){
   if(!show){if(scene){scene.stop();$('canvas').replaceWith(document.createElement('canvas'));scene=null}}
   if(search.value.trim())return list()
   if(page===13)return chart()
+  if(page===14)return records({add,t,article,fa,data:old,title:names()[14]})
+  if(page===15)return connect({add,t,title:names()[15]})
   if(show){
     const side=$('aside');side.replaceChildren()
     if(page===10)findings()
@@ -290,5 +293,6 @@ document.onkeydown=e=>{
   if(e.key==='/'&&!e.target.matches('input,textarea')){e.preventDefault();search.focus()}
 }
 advance(15)
+load().then(data=>{old=data;if(page===14)render()})
 fetch('../docs/project-status.json').then(r=>r.json()).then(data=>{status=data;if(page===9)render()}).catch(()=>{})
 }
