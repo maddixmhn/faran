@@ -17,7 +17,7 @@ test('a step is tried again and gives up after the last try', async () => {
 test('the service address of Cloudflare is not taken for ours', () => {
   assert.equal(addressIn('Post "https://api.trycloudflare.com/tunnel": timeout'), null)
   assert.equal(addressIn('https://api.trycloudflare.com |  https://red-fox-one.trycloudflare.com  |'), 'https://red-fox-one.trycloudflare.com')
-  assert.equal(addressIn('see https://admin.localhost.run/ \n 1a2b.lhr.life tunneled, https://1a2b.lhr.life'), 'https://1a2b.lhr.life')
+  assert.equal(addressIn('see https://admin.localhost.run/ \n 1a2b.app.lhr.life tunneled, https://1a2b.app.lhr.life'), 'https://1a2b.app.lhr.life')
 })
 test('only images of this project are offered', () => assert.deepEqual(ours('faran-campus:1\nnginx:1\nfaran-n8n:2\n<none>:<none>\nmy/faranlms:latest'), ['faran-campus:1', 'my/faranlms:latest']))
 test('a busy port moves on to the next one', async () => {

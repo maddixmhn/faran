@@ -122,10 +122,10 @@ async function getXray() {
 }
 
 // --- a safe public address ---------------------------------------------------------------------------------------------
-export const addressIn = text => text.match(/https:\/\/(?!api\.)[a-z0-9-]+\.(?:trycloudflare\.com|lhr\.life|localhost\.run)/g)?.find(a => !a.includes('admin.')) ?? null
+export const addressIn = text => text.match(/https:\/\/(?!api\.)[a-z0-9-]+\.(?:trycloudflare\.com|(?:[a-z0-9-]+\.)*lhr\.life)/g)?.at(-1) ?? null
 async function reach(seconds, ready) {
   const address = await until(() => ready(logOf('tunnel')) && addressIn(logOf('tunnel')), seconds); if (!address) throw Error(logOf('tunnel').trim().split('\n').slice(-2).join(' ').slice(0, 300) || 'no address was given')
-  let why = ''; if (!await until(() => reachable(address).catch(e => { why = e.message; return false }), 75, 3000)) throw Error(`${address}: ${why}`); return address
+  let why = ''; if (!await until(() => reachable(address).catch(e => { why = e.message; return false }), 110, 5000)) throw Error(`${address}: ${why}`); return address
 }
 async function cloudflared() {
   if (tool('cloudflared', ['--version']).ok) return 'cloudflared'
