@@ -9,7 +9,7 @@
   "license": "MIT",
   "type": "commonjs",
   "dependencies": {
-    "@capacitor/android": "^8.6.2",
+    "@capacitor/android": "^9.2.1",
     "@capacitor/core": "^8.6.2"
   },
   "devDependencies": {
