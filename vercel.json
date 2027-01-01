@@ -21,6 +21,19 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/lab/vm/:file*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -41,7 +54,7 @@
     },
     {
       "source": "/topology/view.html",
-      "destination": "/topology/",
+      "destination": "/lab/",
       "permanent": false
     },
     {
@@ -53,6 +66,37 @@
       "source": "/desk/capacity.html",
       "destination": "https://x-ray-eval.vercel.app/lab/capacity.html",
       "permanent": false
+    },
+    {
+      "source": "/pictures",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/topology",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/topology/index.html",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/pictures/",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/topology/",
+      "destination": "/lab/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/lab/vm/linux.bin",
+      "destination": "https://i.copy.sh/buildroot-bzimage68.bin"
     }
   ]
 }

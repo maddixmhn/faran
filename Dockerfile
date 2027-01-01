@@ -5,7 +5,7 @@ COPY campus/ campus/
 COPY shell/ shell/
 COPY start/ start/
 COPY report/ report/
-COPY pictures/ pictures/
+COPY lab/ lab/
 COPY university/ university/
 COPY desk/ desk/
 COPY topology/ topology/

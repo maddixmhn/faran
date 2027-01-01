@@ -4,10 +4,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DIRS = new Set(['shell', 'start', 'report', 'pictures', 'university', 'desk', 'docs', 'topology']);
+const DIRS = new Set(['shell', 'start', 'report', 'lab', 'university', 'desk', 'docs', 'topology']);
 const TOP = new Set(['index.html', 'login.html', 'gate.js', 'view.mjs', 'film.mjs', 'updates.mjs', 'room.css', 'app.js', 'tower.svg', 'icon.svg', 'manifest.webmanifest', 'faranlms.cmd']);
 const CAMPUS = new Set(['console.html', 'console.css', 'console.mjs', 'engine.mjs', 'sim.mjs', 'scene.mjs', 'university.mjs', 'administration.mjs', 'room.mjs']);
-export const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', pdf: 'application/pdf', webmanifest: 'application/manifest+json', md: 'text/plain', cmd: 'application/octet-stream' };
+export const TYPES = { wasm: 'application/wasm', bin: 'application/octet-stream', html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', pdf: 'application/pdf', webmanifest: 'application/manifest+json', md: 'text/plain', cmd: 'application/octet-stream' };
 const NAME = /^\w[\w.-]*$/, PUBLIC = new Map();
 function add(folder, wanted, deep) {
   if (!existsSync(path.join(ROOT, folder))) return;
