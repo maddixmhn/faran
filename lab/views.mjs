@@ -79,7 +79,8 @@ export function machine() {
   async function boot() {
     on.disabled = true; say(t('Loading 12 MB …\n', 'بارگیری ۱۲ مگابایت …\n'));
     try {
-      const file = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u} ${r.status}`); return r.arrayBuffer(); };
+      let got = 0;   // the files come slowly on some lines, so the screen counts
+      const file = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u} ${r.status}`); const parts = []; for (const w = r.body.getReader(); ;) { const { done, value } = await w.read(); if (done) break; parts.push(value); got += value.length; say(t(`Loading ${num((got / 1e6).toFixed(1))} of 12 MB …\n`, `بارگیری ${num((got / 1e6).toFixed(1))} از ۱۲ مگابایت …\n`)); } return new Blob(parts).arrayBuffer(); };
       const [{ V86 }, bios, vga, linux] = await Promise.all([import('/lab/vm/libv86.mjs'), file('/lab/vm/seabios.bin'), file('/lab/vm/vgabios.bin'), file('/lab/vm/linux.bin').catch(() => file('https://faranlms.vercel.app/lab/vm/linux.bin'))]   // an installed copy has no Linux file of its own
      );
       const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', linux))].map(b => b.toString(16).padStart(2, '0')).join(''); if (sum !== LINUX) throw new Error(t('The Linux file is not the one we tested', 'فایل لینوکس همان فایل آزمایش‌شده نیست'));

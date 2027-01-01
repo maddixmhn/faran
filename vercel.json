@@ -68,7 +68,7 @@
       "permanent": false
     },
     {
-      "source": "/pictures/:path*",
+      "source": "/pictures",
       "destination": "/lab/",
       "permanent": false
     },
@@ -79,6 +79,16 @@
     },
     {
       "source": "/topology/index.html",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/pictures/",
+      "destination": "/lab/",
+      "permanent": false
+    },
+    {
+      "source": "/topology/",
       "destination": "/lab/",
       "permanent": false
     }
