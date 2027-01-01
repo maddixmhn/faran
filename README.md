@@ -77,3 +77,5 @@ Read more: [how the campus works](docs/CAMPUS.en.md) · [workflow architecture](
 ## About
 
 Course project for the Seminar, presented to Dr Saeed Shokrollahi by Mohammad Mehrani. [MIT licence](LICENSE); dependencies and outside services keep their own terms, see [NOTICE](NOTICE.md).
+
+Synthetic simulation methodology: [measurement semantics and limitations](docs/SIMULATION-MEASUREMENTS.md).
