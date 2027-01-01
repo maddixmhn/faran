@@ -10,7 +10,7 @@ const ignored = new Set(execFileSync('git', ['-c', 'core.excludesFile=.vercelign
 const live = all.filter(f => !ignored.has(f) && existsSync(f))
 
 test('the pages of the site are in the upload', () => {
-  for (const f of ['index.html', 'desk/index.html', 'shell/shell.js', 'shell/shell.css', 'shell/menu.js', 'report/index.html', 'start/index.html', 'pictures/index.html', 'university/about.html', 'campus/console.html', 'login.html']) assert.ok(live.includes(f), f)
+  for (const f of ['index.html', 'desk/index.html', 'shell/shell.js', 'shell/shell.css', 'shell/menu.js', 'report/index.html', 'start/index.html', 'lab/index.html', 'lab/vm/v86.wasm', 'docs/lab-workflow-fa.jpg', 'university/about.html', 'campus/console.html', 'login.html']) assert.ok(live.includes(f), f)
 })
 test('every module a published file imports is published too', () => {
   const missing = []

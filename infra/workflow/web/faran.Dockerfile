@@ -4,7 +4,7 @@ COPY index.html login.html gate.js view.mjs film.mjs updates.mjs room.css app.js
 COPY shell/ /usr/share/nginx/html/shell/
 COPY start/ /usr/share/nginx/html/start/
 COPY report/ /usr/share/nginx/html/report/
-COPY pictures/ /usr/share/nginx/html/pictures/
+COPY lab/ /usr/share/nginx/html/lab/
 COPY desk/ /usr/share/nginx/html/desk/
 COPY campus/ /usr/share/nginx/html/campus/
 COPY docs/ /usr/share/nginx/html/docs/

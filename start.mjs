@@ -113,7 +113,7 @@ export async function keepTerm(here, keys) {
 }
 
 // --- X-RAY on this computer --------------------------------------------------------------------------------------------
-const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.pdf': 'application/pdf'}
+const TYPES = {'.wasm': 'application/wasm', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.pdf': 'application/pdf'}
 export function serveFolder(folder, port) {
   const root = path.resolve(folder)
   return new Promise((ok, no) => { const s = createServer(async (req, res) => {

@@ -17,9 +17,12 @@ A university run by software agents, in your browser: 2,000 simulated students, 
 | **Study and work** | Courses, groups, students, requests, late work and the agents behind them |
 | **Evaluation** | The score of X-RAY, test runs, reviews and measurements |
 | **University** | 17 pages: faculties, admissions, services and the chart with 30 units |
-| **Evidence** | Pictures of real runs with Moodle, n8n and Paperclip, and the sources |
+| **Live lab** | A workflow editor that opens and saves n8n files, the agents at work, a map of the services, and a small Linux. All of it runs in the browser, without Docker or an account |
+| **Evidence** | Measurements and sources |
 
-![Overview of all desks](docs/site-desk.jpg)
+![A workflow after a run](docs/lab-workflow.jpg)
+
+![The home lab](docs/lab-map.jpg)
 
 ## Install
 
