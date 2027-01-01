@@ -82,10 +82,13 @@ campus/*
 !report/**
 !start
 !start/**
-!pictures
-!pictures/**
 !docs/campus-live.png
 !docs/homelable-infrastructure.jpg
 !docs/verified-organization.jpg
 !docs/verified-evaluation-lab.jpg
 !docs/docker-desktop.jpg
+!lab/
+!lab/**
+!docs/lab-workflow-fa.jpg
+!docs/lab-agents-fa.jpg
+!docs/lab-services-fa.jpg

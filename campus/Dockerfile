@@ -7,7 +7,7 @@ COPY index.html login.html gate.js view.mjs film.mjs updates.mjs room.css app.js
 COPY shell/ shell/
 COPY start/ start/
 COPY report/ report/
-COPY pictures/ pictures/
+COPY lab/ lab/
 COPY university/ university/
 COPY desk/ desk/
 COPY topology/ topology/
