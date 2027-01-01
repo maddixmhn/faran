@@ -60,7 +60,7 @@ test('server: roles, fixed actions, MCP and restart', async () => {
   } finally { await c.close(); await rm(dir, { recursive: true }); }
 });
 
-import { createUniversity, TERM, worked } from '../campus/sim.mjs';
+import { createUniversity, TERM, START, STEP, worked } from '../campus/sim.mjs';
 import { UNITS, WORK, GROUPS } from '../campus/university.mjs';
 test('every box of the chart has work, and every parent exists', () => {
   const ids = new Set(UNITS.map(u => u.id)); assert.equal(ids.size, 30);
@@ -71,7 +71,7 @@ test('a term with 2000 students: nothing is lost and the same seed gives the sam
   const run = () => { const u = createUniversity({ students: 2000 }); u.advance(TERM); return u; }, a = run(), b = run(), o = a.overview();
   assert.deepEqual(a.overview(), b.overview());
   assert.equal(o.students, 2000); assert.ok(o.staff > 100);
-  assert.equal(o.total.asked, o.total.ended + o.desks.reduce((n, d) => n + d.waiting, 0));
+  assert.equal(o.total.asked, o.total.ended + o.inFlight + o.desks.reduce((n, d) => n + d.waiting, 0));
   assert.equal(o.total.ended, o.agents.reduce((n, x) => n + x.done + x.failed, 0));
   for (const x of o.agents) assert.ok(x.load <= 1.1, `${x.id} ${x.load}`);
   assert.ok(!JSON.stringify(o).includes('slip'), 'the overview must not tell who is weak');
@@ -95,4 +95,82 @@ test('university over the server: the monitor looks, the admin runs', async () =
     await new Promise(r => setTimeout(r, 700));
     const o = await (await call(c.keys.monitor, 'GET')).json(); assert.ok(o.minute > 0 && o.students === 500);
   } finally { await c.close(); await rm(dir, { recursive: true }); }
+});
+
+test('synthetic term event stream is chronological, complete and has exact term-wide quantiles', () => {
+  let u, last = -Infinity, n = 0;
+  u = createUniversity({ students: 2000, seed: 1404, onEvent(e) {
+    const at = Date.parse(e.occurred_at);
+    assert.ok(at >= last, e.event_id);
+    assert.ok(at <= START + u.time * 60000 + 1, 'no future completion');
+    last = at; n++;
+  } });
+  u.advance(TERM);
+  const o = u.overview(), byAgent = new Map(o.agents.map(a => [a.id, a.desk])), waits = new Map();
+  assert.ok(n > 5000); assert.equal(n, o.total.ended); assert.equal(n, u.events.length);
+  const all = []; let cursor;
+  for (;;) {
+    const page = u.eventsAfter(cursor, 1000);
+    if (!page.length) break;
+    all.push(...page);
+    cursor = page.at(-1).event_id;
+  }
+  assert.deepEqual(all, u.events);
+  assert.equal(new Set(all.map(e => e.event_id)).size, n);
+  assert.ok(all.every(e => e.policy_version === 'campus/2'));
+  assert.equal(o.measurement_version, 'campus/2');
+  assert.equal(o.total.late, all.filter(e => e.wait_ms + e.duration_ms > e.allowed_ms).length);
+  assert.equal(o.total.failed, all.filter(e => e.status === 'failed').length);
+  for (const e of all) {
+    const desk = byAgent.get(e.agent_id);
+    if (!waits.has(desk)) waits.set(desk, []);
+    waits.get(desk).push(e.wait_ms / 60000);
+  }
+  for (const d of o.desks) {
+    const samples = (waits.get(d.desk) || []).sort((a,b) => a-b);
+    assert.equal(d.ended, samples.length);
+    for (const [key, q] of [['wait50', .5], ['wait95', .95]])
+      assert.equal(d[key], samples.length ? samples[Math.ceil(q * samples.length)-1] : null, d.desk + ' ' + key);
+  }
+});
+test('in-flight work is not a completion, and snapshot conservation holds throughout a term', () => {
+  const u = createUniversity({ students: 50, seed: 1404 });
+  let sawInFlight = false;
+  for (let i = 0; i < 400; i++) {
+    u.advance(STEP); const o = u.overview();
+    sawInFlight ||= o.inFlight > 0;
+    assert.equal(o.inFlight, o.agents.filter(a => a.working !== null).length);
+    assert.equal(o.total.asked, o.total.ended + o.inFlight + o.desks.reduce((n,d) => n + d.waiting, 0));
+    assert.equal(o.total.ended, u.events.length);
+    assert.equal(o.total.ended, o.agents.reduce((n,a) => n + a.done + a.failed, 0));
+    assert.ok(o.agents.every(a => a.load >= 0 && a.load <= 1 + 1e-9));
+  }
+  assert.ok(sawInFlight);
+});
+test('staff fault planting cannot alter exogenous synthetic student traits or courses', () => {
+  const opts = { students: 50, seed: 1404 };
+  const a = createUniversity({ ...opts, weak: 0 }), b = createUniversity({ ...opts, weak: 6 });
+  assert.notDeepEqual(a.planted(), b.planted());
+  assert.deepEqual(a.people, b.people); assert.deepEqual(a.courses, b.courses);
+});
+test('batching advance calls preserves same seeded event stream and final measurements', () => {
+  const opts = {students: 50, seed: 1404}, a = createUniversity(opts), b = createUniversity(opts);
+  a.advance(TERM);
+  while (b.advance(1440)) {}
+  assert.deepEqual(a.events,b.events); assert.deepEqual(a.overview(), b.overview());
+  const once = structuredClone(a.people);
+  a.advance(STEP); assert.deepEqual(a.people, once);
+});
+
+test('pausing a busy synthetic agent completes its current job but prevents another dispatch', () => {
+  const u = createUniversity({ students: 50, seed: 1404 });
+  let o, a;
+  for (let i=0; i<400 && !a; i++) {
+    u.advance(STEP); o = u.overview(); a = o.agents.find(x => x.working);
+  }
+  assert.ok(a, 'fixture has an in-flight agent');
+  u.pause(a.id, true); u.advance(1440);
+  const b = u.overview().agents.find(x => x.id === a.id);
+  assert.equal(b.working, null); assert.equal(b.done + b.failed, a.done + a.failed + 1);
+  assert.ok(b.load <= 1 + 1e-9);
 });
